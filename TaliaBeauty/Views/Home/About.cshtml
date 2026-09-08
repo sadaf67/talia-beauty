@@ -1,0 +1,40 @@
+@{
+    var lang = ViewBag.Lang as string ?? "fa";
+    var isEn = lang == "en";
+    ViewData["Title"] = isEn ? "About" : "درباره ما";
+}
+<section class="page-hero">
+    <div class="container">
+        <p class="eyebrow light justify-center"><span></span>@(isEn ? "ABOUT" : "درباره")</p>
+        <h1>@(isEn ? "A quieter approach to aesthetics" : "رویکردی آرام‌تر به زیبایی")</h1>
+        <p>@(isEn ? "Less pressure, more clarity—and a plan that respects your natural features." : "فشار کمتر، شفافیت بیشتر و برنامه‌ای که به ویژگی‌های طبیعی چهره احترام می‌گذارد.")</p>
+    </div>
+</section>
+<section class="section-padding">
+    <div class="container about-page-grid">
+        <div class="about-page-image">
+            <img src="~/images/dr-talia-hero.png" alt="@(isEn ? "Illustrative portrait of an aesthetic physician" : "پرتره نمایشی یک پزشک زیبایی")" />
+            <span class="visual-disclaimer">@(isEn ? "Illustrative image" : "تصویر نمایشی")</span>
+        </div>
+        <div class="about-page-copy">
+            <p class="eyebrow"><span></span>@(isEn ? "THE PHILOSOPHY" : "فلسفه مراقبت")</p>
+            <h2>@(isEn ? "Good care begins with knowing when not to treat." : "مراقبت خوب از تشخیص زمانِ درمان‌نکردن شروع می‌شود.")</h2>
+            <p>@(isEn ? "Aesthetic medicine should not begin with a procedure menu. It should begin with a conversation about what bothers you, what you want to preserve, and what level of change feels right." : "زیبایی‌پزشکی نباید از فهرست خدمات شروع شود؛ باید با گفت‌وگو درباره دغدغه شما، ویژگی‌هایی که می‌خواهید حفظ شوند و میزان تغییری که برایتان مناسب است آغاز شود.")</p>
+            <p>@(isEn ? "The goal is an informed decision—not treatment at any cost. Recommendations are made only after reviewing suitability, medical context, limitations, and aftercare." : "هدف، تصمیم آگاهانه است نه انجام درمان به هر قیمت. پیشنهادها تنها پس از بررسی تناسب، شرایط پزشکی، محدودیت‌ها و مراقبت‌های بعدی ارائه می‌شوند.")</p>
+            <a class="btn-primary-talia" asp-action="Appointment" asp-route-lang="@lang">@(isEn ? "Start a consultation" : "شروع مشاوره")</a>
+        </div>
+    </div>
+</section>
+<section class="values-section section-padding">
+    <div class="container">
+        <div class="section-heading text-center">
+            <p class="eyebrow justify-center"><span></span>@(isEn ? "OUR PRINCIPLES" : "اصول ما")</p>
+            <h2>@(isEn ? "What guides every recommendation" : "آنچه هر پیشنهاد را هدایت می‌کند")</h2>
+        </div>
+        <div class="values-grid">
+            <article><span>01</span><h3>@(isEn ? "Clarity" : "شفافیت")</h3><p>@(isEn ? "Benefits, trade-offs, and realistic limitations are discussed in plain language." : "مزایا، ملاحظات و محدودیت‌های واقعی با زبان روشن توضیح داده می‌شوند.")</p></article>
+            <article><span>02</span><h3>@(isEn ? "Restraint" : "اعتدال")</h3><p>@(isEn ? "A measured plan protects balance and leaves room to reassess." : "برنامه سنجیده، تناسب را حفظ می‌کند و امکان ارزیابی دوباره می‌دهد.")</p></article>
+            <article><span>03</span><h3>@(isEn ? "Continuity" : "تداوم مراقبت")</h3><p>@(isEn ? "Preparation and aftercare are part of treatment—not an afterthought." : "آمادگی و مراقبت بعد از اقدام، بخشی از درمان هستند نه نکته‌ای فرعی.")</p></article>
+        </div>
+    </div>
+</section>

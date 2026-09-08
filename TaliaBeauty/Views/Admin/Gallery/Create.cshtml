@@ -1,0 +1,49 @@
+@model TaliaBeauty.Models.ViewModels.GalleryFormViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "افزودن تصویر";
+    ViewData["ActivePage"] = "gallery";
+}
+
+<div class="admin-card" style="max-width:600px">
+    <h6 class="fw-bold mb-4">افزودن تصویر جدید</h6>
+    <form asp-controller="GalleryAdmin" asp-action="Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-12">
+                <label class="form-label">تصویر *</label>
+                <input type="file" name="imageFile" class="form-control" accept="image/*" required />
+                @if (ViewData.ModelState["imageFile"]?.Errors.Count > 0)
+                {
+                    <span class="text-danger small">@ViewData.ModelState["imageFile"]!.Errors[0].ErrorMessage</span>
+                }
+                <small class="text-muted d-block mt-1">JPEG، PNG یا WebP — حداکثر ۵ مگابایت</small>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">توضیح فارسی</label>
+                <input asp-for="CaptionFa" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">توضیح انگلیسی</label>
+                <input asp-for="CaptionEn" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">دسته‌بندی</label>
+                <input asp-for="Category" class="form-control" placeholder="مثلاً: بوتاکس" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">ترتیب</label>
+                <input asp-for="SortOrder" type="number" class="form-control" value="1" />
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-talia px-4">
+                    <i class="fas fa-upload me-1"></i> آپلود و ذخیره
+                </button>
+                <a href="/Admin/Gallery/Index" class="btn btn-outline-secondary px-4">انصراف</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

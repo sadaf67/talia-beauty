@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+app-run.log
+app-run.err.log
+wwwroot/uploads/

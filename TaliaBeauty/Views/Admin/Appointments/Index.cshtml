@@ -1,0 +1,82 @@
+@model IEnumerable<TaliaBeauty.Models.Appointment>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "مدیریت نوبت‌ها";
+    ViewData["ActivePage"] = "appointments";
+}
+
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>نام</th>
+                    <th>تلفن</th>
+                    <th>ایمیل</th>
+                    <th>خدمت</th>
+                    <th>تاریخ</th>
+                    <th>ثبت</th>
+                    <th>وضعیت</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td class="text-muted small">@a.Id</td>
+                        <td class="fw-bold">@a.FullName</td>
+                        <td>@a.Phone</td>
+                        <td><small>@(a.Email ?? "—")</small></td>
+                        <td><small>@(a.Service?.TitleFa ?? "—")</small></td>
+                        <td><small>@a.PreferredDate.ToString("yyyy/MM/dd")</small></td>
+                        <td><small class="text-muted">@a.CreatedAt.ToString("MM/dd")</small></td>
+                        <td>
+                            <span class="badge @GetBadgeClass(a.Status.ToString())">
+                                @GetStatusFa(a.Status.ToString())
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@a.Id" />
+                                    <select name="status" onchange="this.form.submit()" class="form-select form-select-sm" style="width:110px">
+                                        @foreach (var s in Enum.GetValues<TaliaBeauty.Models.AppointmentStatus>())
+                                        {
+                                            <option value="@s" selected="@(a.Status == s)">@GetStatusFa(s.ToString())</option>
+                                        }
+                                    </select>
+                                </form>
+                                <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('حذف شود؟')">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@a.Id" />
+                                    <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@functions {
+    string GetBadgeClass(string status) => status switch {
+        "Pending" => "badge-pending",
+        "Confirmed" => "badge-confirmed",
+        "Cancelled" => "badge-cancelled",
+        "Completed" => "badge-completed",
+        _ => "bg-secondary"
+    };
+
+    string GetStatusFa(string status) => status switch {
+        "Pending" => "در انتظار",
+        "Confirmed" => "تأیید شده",
+        "Cancelled" => "لغو شده",
+        "Completed" => "انجام شده",
+        _ => status
+    };
+}

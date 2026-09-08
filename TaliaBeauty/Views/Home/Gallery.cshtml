@@ -1,0 +1,8 @@
+@model IEnumerable<TaliaBeauty.Models.GalleryItem>
+@{
+    var lang = ViewBag.Lang as string ?? "fa";
+    var isEn = lang == "en";
+    ViewData["Title"] = isEn ? "Gallery" : "گالری";
+}
+<section class="page-hero compact"><div class="container"><p class="eyebrow light justify-center"><span></span>@(isEn ? "GALLERY" : "گالری")</p><h1>@(isEn ? "Inside the clinic" : "نگاهی به کلینیک")</h1><p>@(isEn ? "Clinic environment and approved visual content." : "فضای کلینیک و محتوای تصویری تأییدشده.")</p></div></section>
+<section class="section-padding"><div class="container">@if(!Model.Any()){<div class="empty-state large"><i class="fa-regular fa-images"></i><h2>@(isEn ? "Gallery is being prepared" : "گالری در حال آماده‌سازی است")</h2><p>@(isEn ? "Only approved and properly consented content is published here." : "تنها محتوای تأییدشده و دارای رضایت معتبر در این بخش منتشر می‌شود.")</p></div>}else{<div class="gallery-page-grid">@foreach(var item in Model){<figure class="gallery-item reveal"><img src="@item.ImagePath" alt="@(isEn ? item.CaptionEn : item.CaptionFa)" loading="lazy" /><figcaption><span>@(isEn ? item.CaptionEn : item.CaptionFa)</span>@if(!string.IsNullOrWhiteSpace(item.Category)){<small>@item.Category</small>}</figcaption></figure>}</div><p class="gallery-disclaimer">@(isEn ? "Images are illustrative. Individual treatment outcomes vary." : "تصاویر صرفاً جنبه نمایشی دارند و نتیجه درمان در افراد متفاوت است.")</p>}</div></section>

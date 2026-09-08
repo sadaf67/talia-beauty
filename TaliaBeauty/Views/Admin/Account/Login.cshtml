@@ -1,0 +1,43 @@
+@model TaliaBeauty.Models.ViewModels.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "ورود مدیریت";
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ورود مدیریت | دکتر طلیاه</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    <link rel="stylesheet" href="~/css/talia.css" asp-append-version="true" />
+</head>
+<body class="lang-fa admin-login-page">
+    <main class="login-shell">
+        <section class="login-brand-panel">
+            <a href="/" class="login-logo"><span class="brand-mark">T</span><span><b>دکتر طلیاه</b><small>پنل مدیریت امن</small></span></a>
+            <div><p class="eyebrow light"><span></span>MANAGEMENT</p><h1>مدیریت منظم، تجربه بهتر مراجع.</h1><p>ورود فقط برای کاربران مجاز کلینیک امکان‌پذیر است.</p></div>
+            <small>اطلاعات ورود خود را در اختیار دیگران قرار ندهید.</small>
+        </section>
+        <section class="login-form-panel">
+            <form asp-controller="Account" asp-action="Login" method="post" class="login-form">
+                <input asp-for="ReturnUrl" type="hidden" />
+                <p class="login-kicker">خوش آمدید</p>
+                <h2>ورود به پنل مدیریت</h2>
+                <p class="login-intro">برای ادامه، ایمیل و رمز عبور حساب مدیریت را وارد کنید.</p>
+                <div asp-validation-summary="ModelOnly" class="login-error" role="alert"></div>
+                <div class="field-group"><label asp-for="Email">ایمیل</label><input asp-for="Email" dir="ltr" autocomplete="username" placeholder="admin@example.com" autofocus /><span asp-validation-for="Email"></span></div>
+                <div class="field-group"><label asp-for="Password">رمز عبور</label><input asp-for="Password" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••••••" /><span asp-validation-for="Password"></span></div>
+                <label class="remember-row"><input asp-for="RememberMe" /> <span>مرا در این دستگاه به خاطر بسپار</span></label>
+                <button class="btn-primary-talia" type="submit">ورود امن <i class="fa-solid fa-arrow-left-long"></i></button>
+                <a href="/" class="back-link">بازگشت به سایت</a>
+            </form>
+        </section>
+    </main>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+</body>
+</html>

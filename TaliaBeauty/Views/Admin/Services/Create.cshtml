@@ -1,0 +1,60 @@
+@model TaliaBeauty.Models.ViewModels.ServiceFormViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "افزودن خدمت";
+    ViewData["ActivePage"] = "services";
+}
+
+<div class="admin-card" style="max-width:700px">
+    <h6 class="fw-bold mb-4">افزودن خدمت جدید</h6>
+    <form asp-controller="ServicesAdmin" asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">عنوان فارسی *</label>
+                <input asp-for="TitleFa" class="form-control" required />
+                <span asp-validation-for="TitleFa" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">عنوان انگلیسی *</label>
+                <input asp-for="TitleEn" class="form-control" required />
+                <span asp-validation-for="TitleEn" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label class="form-label">توضیحات فارسی</label>
+                <textarea asp-for="DescriptionFa" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label">توضیحات انگلیسی</label>
+                <textarea asp-for="DescriptionEn" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">آیکون (FontAwesome)</label>
+                <input asp-for="IconClass" class="form-control" placeholder="fa-star" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">قیمت (تومان)</label>
+                <input asp-for="Price" type="number" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">ترتیب نمایش</label>
+                <input asp-for="SortOrder" type="number" class="form-control" value="1" />
+            </div>
+            <div class="col-12">
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" type="checkbox" checked />
+                    <label class="form-check-label">فعال</label>
+                </div>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-talia px-4">
+                    <i class="fas fa-save me-1"></i> ذخیره
+                </button>
+                <a href="/Admin/Services/Index" class="btn btn-outline-secondary px-4">انصراف</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

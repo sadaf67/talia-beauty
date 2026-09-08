@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - پنل مدیریت دکتر طلیاه</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/talia.css" asp-append-version="true" />
+</head>
+<body class="lang-fa">
+
+    <div class="admin-sidebar" id="adminSidebar">
+        <div class="admin-brand">
+            <h5>دکتر طلیاه</h5>
+            <small>پنل مدیریت</small>
+        </div>
+        <nav>
+            <a href="/Admin/Dashboard/Index" class="admin-nav-link @(ViewData["ActivePage"]?.ToString() == "dashboard" ? "active" : "")">
+                <i class="fas fa-tachometer-alt"></i> داشبورد
+            </a>
+            <a href="/Admin/Appointments/Index" class="admin-nav-link @(ViewData["ActivePage"]?.ToString() == "appointments" ? "active" : "")">
+                <i class="fas fa-calendar-check"></i> نوبت‌ها
+            </a>
+            <a href="/Admin/Services/Index" class="admin-nav-link @(ViewData["ActivePage"]?.ToString() == "services" ? "active" : "")">
+                <i class="fas fa-spa"></i> خدمات
+            </a>
+            <a href="/Admin/Gallery/Index" class="admin-nav-link @(ViewData["ActivePage"]?.ToString() == "gallery" ? "active" : "")">
+                <i class="fas fa-images"></i> گالری
+            </a>
+            <hr style="border-color:rgba(255,255,255,0.1); margin: 15px 25px;">
+            <a href="/" class="admin-nav-link">
+                <i class="fas fa-globe"></i> مشاهده سایت
+            </a>
+            <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="admin-nav-link w-100 text-start border-0 bg-transparent" style="cursor:pointer">
+                    <i class="fas fa-sign-out-alt"></i> خروج
+                </button>
+            </form>
+        </nav>
+    </div>
+
+    <div class="admin-content">
+        <div class="admin-topbar">
+            <button class="btn btn-sm d-lg-none" onclick="document.getElementById('adminSidebar').classList.toggle('open')">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h6 class="mb-0 fw-bold">@ViewData["Title"]</h6>
+            <span class="text-muted small">مدیر سیستم</span>
+        </div>
+
+        @RenderBody()
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

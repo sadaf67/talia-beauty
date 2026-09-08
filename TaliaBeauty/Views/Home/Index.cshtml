@@ -1,0 +1,120 @@
+@model TaliaBeauty.Models.ViewModels.HomePageViewModel
+@inject IConfiguration Configuration
+@{
+    var lang = ViewBag.Lang as string ?? "fa";
+    var isEn = lang == "en";
+    var demoMode = Configuration.GetValue<bool>("Clinic:DemoMode");
+    ViewData["Title"] = isEn ? "Natural results, considered care" : "زیبایی طبیعی، مراقبت سنجیده";
+}
+
+<section class="hero-section">
+    <div class="hero-orb hero-orb-one"></div>
+    <div class="hero-orb hero-orb-two"></div>
+    <div class="container">
+        <div class="hero-grid">
+            <div class="hero-copy">
+                <p class="eyebrow"><span></span>@(isEn ? "AESTHETIC MEDICINE · SKIN HEALTH" : "زیبایی‌پزشکی · سلامت پوست")</p>
+                <h1>@(isEn ? "Beauty that still feels like you." : "زیبایی‌ای که هنوز شبیه خودِ شماست.")</h1>
+                <p class="hero-lead">@(isEn ? "Personalized consultation, evidence-informed options, and a measured approach designed around natural-looking outcomes." : "مشاوره شخصی‌سازی‌شده، انتخاب‌های آگاهانه و رویکردی دقیق برای رسیدن به نتیجه‌ای طبیعی و متناسب با چهره شما.")</p>
+                <div class="hero-actions">
+                    <a class="btn-primary-talia" asp-action="Appointment" asp-route-lang="@lang">@(isEn ? "Request a consultation" : "درخواست مشاوره") <i class="fa-solid fa-arrow-left-long"></i></a>
+                    <a class="btn-text" asp-action="Services" asp-route-lang="@lang">@(isEn ? "Explore services" : "مشاهده خدمات") <i class="fa-solid fa-chevron-left"></i></a>
+                </div>
+                <div class="trust-row">
+                    <span><i class="fa-solid fa-shield-heart"></i>@(isEn ? "Care-first consultation" : "مشاوره با اولویت سلامت")</span>
+                    <span><i class="fa-solid fa-wand-magic-sparkles"></i>@(isEn ? "Natural-result approach" : "رویکرد نتیجه طبیعی")</span>
+                </div>
+            </div>
+            <div class="hero-visual" aria-label="@(isEn ? "Aesthetic physician in clinic" : "پزشک زیبایی در محیط کلینیک")">
+                <div class="portrait-frame"><img src="~/images/dr-talia-hero.png" alt="@(isEn ? "Illustrative portrait of an aesthetic physician" : "پرتره نمایشی یک پزشک زیبایی")" width="1024" height="1370" fetchpriority="high" /><span class="visual-disclaimer">@(isEn ? "Illustrative image" : "تصویر نمایشی")</span></div>
+                <div class="hero-note"><i class="fa-solid fa-quote-right"></i><span>@(isEn ? "The best result is the one that does not announce itself." : "بهترین نتیجه، نتیجه‌ای است که خودش را فریاد نمی‌زند.")</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="intro-strip" aria-label="@(isEn ? "Clinic approach" : "رویکرد کلینیک")">
+    <div class="container intro-strip-grid">
+        <div><b>01</b><span>@(isEn ? "Listen" : "شنیدن دقیق")<small>@(isEn ? "Your priorities come first" : "اولویت‌ها و نگرانی‌های شما")</small></span></div>
+        <div><b>02</b><span>@(isEn ? "Assess" : "ارزیابی")<small>@(isEn ? "A plan built for your face" : "برنامه متناسب با چهره شما")</small></span></div>
+        <div><b>03</b><span>@(isEn ? "Follow up" : "پیگیری")<small>@(isEn ? "Care does not end at treatment" : "مراقبت پس از درمان")</small></span></div>
+    </div>
+</section>
+
+<section class="section-padding services-section">
+    <div class="container">
+        <div class="section-heading split-heading">
+            <div><p class="eyebrow"><span></span>@(isEn ? "SERVICES" : "خدمات")</p><h2>@(isEn ? "Thoughtful options. Never a template." : "انتخاب‌های سنجیده، نه نسخه‌های یکسان.")</h2></div>
+            <p>@(isEn ? "Every treatment starts with an assessment of suitability, expectations, and alternatives." : "هر درمان با بررسی تناسب، انتظارهای واقعی و گزینه‌های جایگزین شروع می‌شود.")</p>
+        </div>
+        @if (Model.Services.Count == 0)
+        {
+            <div class="empty-state">@(isEn ? "Services will be available soon." : "فهرست خدمات به‌زودی تکمیل می‌شود.")</div>
+        }
+        else
+        {
+            <div class="services-grid">
+                @foreach (var service in Model.Services)
+                {
+                    <article class="service-card reveal">
+                        <div class="service-card-top"><span class="service-icon"><i class="fa-solid @(service.IconClass ?? "fa-sparkles")"></i></span><span class="service-number">@service.SortOrder.ToString("00")</span></div>
+                        <h3>@(isEn ? service.TitleEn : service.TitleFa)</h3>
+                        <p>@(isEn ? service.DescriptionEn : service.DescriptionFa)</p>
+                        <a asp-action="Appointment" asp-route-serviceId="@service.Id" asp-route-lang="@lang">@(isEn ? "Ask about this service" : "مشاوره درباره این خدمت") <i class="fa-solid fa-arrow-left-long"></i></a>
+                    </article>
+                }
+            </div>
+        }
+        <div class="section-action"><a class="btn-outline-dark" asp-action="Services" asp-route-lang="@lang">@(isEn ? "View all services" : "همه خدمات")</a></div>
+    </div>
+</section>
+
+<section class="approach-section section-padding">
+    <div class="container approach-grid">
+        <div class="approach-image"><img src="~/images/dr-talia-hero.png" alt="@(isEn ? "Illustrative personal consultation portrait" : "تصویر نمایشی مشاوره شخصی‌سازی‌شده")" loading="lazy" /><span>@(isEn ? "ILLUSTRATIVE IMAGE" : "تصویر نمایشی")</span></div>
+        <div class="approach-copy">
+            <p class="eyebrow light"><span></span>@(isEn ? "OUR APPROACH" : "رویکرد ما")</p>
+            <h2>@(isEn ? "A plan should fit the person, not the trend." : "برنامه درمان باید متناسب با فرد باشد، نه مد روز.")</h2>
+            <p>@(isEn ? "We begin with your concerns, medical context, and desired level of change. If a treatment is not appropriate, the right recommendation may be to wait—or choose a different path." : "کار را از دغدغه‌های شما، شرایط پزشکی و میزان تغییر دلخواه شروع می‌کنیم. اگر درمانی مناسب نباشد، توصیه درست می‌تواند صبر کردن یا انتخاب مسیر دیگری باشد.")</p>
+            <ul><li>@(isEn ? "Clear discussion of benefits and limitations" : "توضیح شفاف مزایا و محدودیت‌ها")</li><li>@(isEn ? "Conservative planning for natural balance" : "برنامه‌ریزی محافظه‌کارانه برای حفظ تناسب طبیعی")</li><li>@(isEn ? "Aftercare guidance and follow-up" : "راهنمای مراقبت و پیگیری پس از درمان")</li></ul>
+            <a class="btn-light-outline" asp-action="About" asp-route-lang="@lang">@(isEn ? "Read our philosophy" : "بیشتر درباره رویکرد ما")</a>
+        </div>
+    </div>
+</section>
+
+@if (Model.Gallery.Count > 0)
+{
+    <section class="section-padding gallery-preview">
+        <div class="container">
+            <div class="section-heading"><p class="eyebrow"><span></span>@(isEn ? "CLINIC GALLERY" : "گالری کلینیک")</p><h2>@(isEn ? "A closer look" : "نگاهی نزدیک‌تر")</h2></div>
+            <div class="gallery-grid">
+                @foreach (var item in Model.Gallery)
+                {
+                    <figure class="gallery-item reveal"><img src="@item.ImagePath" alt="@(isEn ? item.CaptionEn : item.CaptionFa)" loading="lazy" /><figcaption>@(isEn ? item.CaptionEn : item.CaptionFa)</figcaption></figure>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.Testimonials.Count > 0)
+{
+    <section class="testimonials-section section-padding">
+        <div class="container">
+            <div class="section-heading text-center"><p class="eyebrow justify-center"><span></span>@(isEn ? "PATIENT VOICES" : "تجربه مراجعان")</p><h2>@(isEn ? "Care, in their words" : "روایت تجربه‌ی مراقبت")</h2></div>
+            <div class="testimonials-grid">
+                @foreach (var testimonial in Model.Testimonials)
+                {
+                    <blockquote class="testimonial-card reveal"><i class="fa-solid fa-quote-right quote-icon"></i><p>@(isEn ? testimonial.TextEn : testimonial.TextFa)</p><footer><span>@testimonial.ClientName</span><span class="stars" aria-label="@testimonial.Rating stars">@string.Concat(Enumerable.Repeat("★", testimonial.Rating))</span></footer></blockquote>
+                }
+            </div>
+            <p class="testimonial-note">@(demoMode
+                ? (isEn ? "Demo testimonials written for this fictional concept; they are not real patient reviews." : "این دیدگاه‌ها برای نسخه نمایشی نوشته شده‌اند و نظر مراجع واقعی نیستند.")
+                : (isEn ? "Individual experiences vary. Testimonials do not guarantee treatment outcomes." : "تجربه افراد متفاوت است و این نظرات تضمین‌کننده نتیجه درمان نیستند."))</p>
+        </div>
+    </section>
+}
+
+<section class="cta-section">
+    <div class="container cta-inner"><div><p class="eyebrow light"><span></span>@(isEn ? "YOUR FIRST STEP" : "قدم اول")</p><h2>@(isEn ? "Start with a conversation." : "از یک گفت‌وگوی دقیق شروع کنیم.")</h2><p>@(isEn ? "Tell us what you are considering. The team will contact you to coordinate the next step." : "درباره دغدغه و خواسته‌تان بگویید؛ تیم کلینیک برای هماهنگی مرحله بعد با شما تماس می‌گیرد.")</p></div><a class="btn-cream" asp-action="Appointment" asp-route-lang="@lang">@(isEn ? "Request appointment" : "درخواست نوبت") <i class="fa-solid fa-arrow-left-long"></i></a></div>
+</section>

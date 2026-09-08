@@ -1,0 +1,99 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "داشبورد";
+    ViewData["ActivePage"] = "dashboard";
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background:#e8f5e9"><i class="fas fa-calendar-check" style="color:#2c7873"></i></div>
+            <div>
+                <h3>@ViewBag.TotalAppointments</h3>
+                <p>کل نوبت‌ها</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background:#fff3e0"><i class="fas fa-clock" style="color:#f57c00"></i></div>
+            <div>
+                <h3>@ViewBag.PendingAppointments</h3>
+                <p>در انتظار تأیید</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background:#e3f2fd"><i class="fas fa-spa" style="color:#1976d2"></i></div>
+            <div>
+                <h3>@ViewBag.TotalServices</h3>
+                <p>خدمات فعال</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-card-icon" style="background:#fce4ec"><i class="fas fa-images" style="color:#c2185b"></i></div>
+            <div>
+                <h3>@ViewBag.TotalGallery</h3>
+                <p>تصاویر گالری</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <h6 class="fw-bold mb-4"><i class="fas fa-list me-2" style="color:var(--primary)"></i>آخرین نوبت‌ها</h6>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>نام</th>
+                    <th>تلفن</th>
+                    <th>خدمت</th>
+                    <th>تاریخ درخواستی</th>
+                    <th>وضعیت</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (ViewBag.RecentAppointments != null)
+                {
+                    foreach (var a in ViewBag.RecentAppointments)
+                    {
+                        <tr>
+                            <td class="fw-bold">@a.FullName</td>
+                            <td>@a.Phone</td>
+                            <td>@(a.Service?.TitleFa ?? "—")</td>
+                            <td>@a.PreferredDate.ToString("yyyy/MM/dd")</td>
+                            <td>
+                                <span class="badge @GetBadgeClass(a.Status.ToString())">
+                                    @GetStatusFa(a.Status.ToString())
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    <a href="/Admin/Appointments/Index" class="btn btn-sm btn-outline-secondary mt-2">مشاهده همه</a>
+</div>
+
+@functions {
+    string GetBadgeClass(string status) => status switch {
+        "Pending" => "badge-pending",
+        "Confirmed" => "badge-confirmed",
+        "Cancelled" => "badge-cancelled",
+        "Completed" => "badge-completed",
+        _ => "bg-secondary"
+    };
+
+    string GetStatusFa(string status) => status switch {
+        "Pending" => "در انتظار",
+        "Confirmed" => "تأیید شده",
+        "Cancelled" => "لغو شده",
+        "Completed" => "انجام شده",
+        _ => status
+    };
+}

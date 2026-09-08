@@ -1,0 +1,55 @@
+@inject IConfiguration Configuration
+@{
+    var lang = ViewBag.Lang as string ?? "fa";
+    var isEn = lang == "en";
+    var phoneDisplay = Configuration["Clinic:PhoneDisplay"];
+    var phoneHref = Configuration["Clinic:PhoneHref"];
+    var email = Configuration["Clinic:Email"];
+    var instagramHandle = Configuration["Clinic:InstagramHandle"];
+    var address = Configuration[isEn ? "Clinic:AddressEn" : "Clinic:AddressFa"];
+    var workingHours = Configuration[isEn ? "Clinic:WorkingHoursEn" : "Clinic:WorkingHoursFa"];
+    var demoMode = Configuration.GetValue<bool>("Clinic:DemoMode");
+    ViewData["Title"] = isEn ? "Contact" : "تماس";
+}
+
+<section class="page-hero compact">
+    <div class="container">
+        <p class="eyebrow light justify-center"><span></span>@(isEn ? "CONTACT" : "ارتباط")</p>
+        <h1>@(isEn ? "A quiet place to begin" : "شروعی آرام برای یک تغییر سنجیده")</h1>
+        <p>@(isEn ? "Share what you are considering; our coordination team will guide the next step." : "از دغدغه و خواسته‌تان بگویید؛ تیم هماهنگی مسیر بعدی را با شما مرور می‌کند.")</p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+        @if (demoMode)
+        {
+            <div class="demo-notice"><i class="fa-solid fa-flask"></i><span>@(isEn ? "The contact details below are fictional and provided for demonstration only." : "اطلاعات تماس این صفحه فرضی و صرفاً برای نمایش طراحی سایت است.")</span></div>
+        }
+        <div class="contact-grid">
+            <div class="contact-main">
+                <p class="eyebrow"><span></span>@(isEn ? "TALIA ATELIER" : "آتلیه زیبایی طلیاه")</p>
+                <h2>@(isEn ? "Your first appointment starts before you arrive." : "اولین جلسه، پیش از ورود شما آغاز می‌شود.")</h2>
+                <p>@(isEn ? "Appointment requests are reviewed so your consultation begins with the right context. Please do not send sensitive medical records through public messaging services." : "درخواست نوبت پیش از تماس بررسی می‌شود تا مشاوره با شناخت بهتری آغاز شود. لطفاً مدارک پزشکی حساس را از پیام‌رسان‌های عمومی ارسال نکنید.")</p>
+                <a class="btn-primary-talia" asp-action="Appointment" asp-route-lang="@lang">@(isEn ? "Request a private consultation" : "درخواست مشاوره خصوصی")</a>
+            </div>
+            <div class="contact-cards">
+                @if (!string.IsNullOrWhiteSpace(phoneHref))
+                {
+                    <a href="tel:@phoneHref"><i class="fa-solid fa-phone"></i><span><small>@(isEn ? "Coordination" : "هماهنگی")</small><strong>@phoneDisplay</strong></span></a>
+                }
+                else if (!string.IsNullOrWhiteSpace(phoneDisplay))
+                {
+                    <div><i class="fa-solid fa-phone"></i><span><small>@(isEn ? "Coordination" : "هماهنگی")</small><strong>@phoneDisplay</strong></span></div>
+                }
+                @if (!string.IsNullOrWhiteSpace(email))
+                {
+                    <a href="mailto:@email"><i class="fa-regular fa-envelope"></i><span><small>@(isEn ? "Email" : "ایمیل")</small><strong>@email</strong></span></a>
+                }
+                <div><i class="fa-regular fa-clock"></i><span><small>@(isEn ? "Studio hours" : "ساعات آتلیه")</small><strong>@workingHours</strong></span></div>
+                <div><i class="fa-solid fa-location-dot"></i><span><small>@(isEn ? "Private studio" : "آتلیه خصوصی")</small><strong>@address</strong></span></div>
+                <div><i class="fa-brands fa-instagram"></i><span><small>Instagram</small><strong>@instagramHandle</strong></span></div>
+            </div>
+        </div>
+    </div>
+</section>

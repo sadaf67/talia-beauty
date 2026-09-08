@@ -1,0 +1,8 @@
+@{
+    Layout = "_Layout";
+    var lang = Context.Request.Query["lang"].ToString();
+    if (string.IsNullOrEmpty(lang)) lang = Context.Request.Cookies["talia_lang"] ?? "fa";
+    ViewBag.Lang = lang;
+    if (!string.IsNullOrEmpty(Context.Request.Query["lang"]))
+        Context.Response.Cookies.Append("talia_lang", lang, new Microsoft.AspNetCore.Http.CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1) });
+}

@@ -1,0 +1,12 @@
+@model IEnumerable<TaliaBeauty.Models.Service>
+@{
+    var lang = ViewBag.Lang as string ?? "fa";
+    var isEn = lang == "en";
+    ViewData["Title"] = isEn ? "Services" : "خدمات";
+}
+<section class="page-hero"><div class="container"><p class="eyebrow light justify-center"><span></span>@(isEn ? "SERVICES" : "خدمات")</p><h1>@(isEn ? "Options shaped around you" : "انتخاب‌هایی متناسب با شما")</h1><p>@(isEn ? "Suitability, expected benefit, limitations, and alternatives are discussed before any treatment." : "پیش از هر اقدام، تناسب درمان، نتیجه قابل‌انتظار، محدودیت‌ها و گزینه‌های جایگزین بررسی می‌شوند.")</p></div></section>
+<section class="section-padding"><div class="container">
+    @if (!Model.Any()) { <div class="empty-state">@(isEn ? "No active services are available yet." : "در حال حاضر خدمتی برای نمایش ثبت نشده است.")</div> }
+    else { <div class="services-list">@foreach (var service in Model){<article class="service-row reveal"><div class="service-row-icon"><i class="fa-solid @(service.IconClass ?? "fa-sparkles")"></i></div><div><span class="service-kicker">@service.SortOrder.ToString("00")</span><h2>@(isEn ? service.TitleEn : service.TitleFa)</h2><p>@(isEn ? service.DescriptionEn : service.DescriptionFa)</p></div><div class="service-row-action">@if(service.Price.HasValue){<small>@(isEn ? "Indicative price from" : "هزینه پایه تقریبی")</small><b>@service.Price.Value.ToString("N0") @(isEn ? "Toman" : "تومان")</b>}<a asp-action="Appointment" asp-route-serviceId="@service.Id" asp-route-lang="@lang">@(isEn ? "Request consultation" : "درخواست مشاوره") <i class="fa-solid fa-arrow-left-long"></i></a></div></article>}</div> }
+    <div class="service-disclaimer"><i class="fa-solid fa-circle-info"></i><p>@(isEn ? "Displayed prices, when present, are indicative and may change based on the individual plan, product, or number of sessions. The final cost is confirmed after assessment." : "قیمت‌های نمایش‌داده‌شده، در صورت وجود، پایه و تقریبی هستند و با توجه به برنامه فردی، محصول یا تعداد جلسات تغییر می‌کنند. هزینه نهایی پس از ارزیابی اعلام می‌شود.")</p></div>
+</div></section>

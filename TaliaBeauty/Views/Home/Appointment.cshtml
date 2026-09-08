@@ -1,0 +1,41 @@
+@model TaliaBeauty.Models.ViewModels.AppointmentRequestViewModel
+@using TaliaBeauty.Models
+@{
+    var lang = ViewBag.Lang as string ?? "fa";
+    var isEn = lang == "en";
+    var services = ViewBag.Services as IEnumerable<Service> ?? [];
+    ViewData["Title"] = isEn ? "Request appointment" : "درخواست نوبت";
+}
+
+<section class="page-hero compact"><div class="container"><p class="eyebrow light justify-center"><span></span>@(isEn ? "APPOINTMENT" : "درخواست نوبت")</p><h1>@(isEn ? "Tell us how we can help" : "بگویید چطور می‌توانیم کمک کنیم")</h1><p>@(isEn ? "This form is a request. Your appointment is confirmed only after the clinic contacts you." : "این فرم درخواست نوبت است؛ زمان مراجعه پس از تماس کلینیک قطعی می‌شود.")</p></div></section>
+
+<section class="appointment-page">
+    <div class="container appointment-layout">
+        <div class="form-card">
+            @if (TempData["Success"]?.ToString() == "true")
+            {
+                <div class="success-panel" role="status"><i class="fa-solid fa-circle-check"></i><div><strong>@(isEn ? "Your request was received" : "درخواست شما ثبت شد")</strong><p>@(isEn ? "The clinic team will contact you to coordinate an available time." : "تیم کلینیک برای هماهنگی زمان در دسترس با شما تماس می‌گیرد.")</p></div></div>
+            }
+            <form asp-action="Appointment" asp-route-lang="@lang" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+                <div class="form-grid">
+                    <div class="field-group"><label asp-for="FullName">@(isEn ? "Full name" : "نام و نام خانوادگی") <span>*</span></label><input asp-for="FullName" autocomplete="name" placeholder="@(isEn ? "Your full name" : "مثلاً سارا احمدی")" /><span asp-validation-for="FullName"></span></div>
+                    <div class="field-group"><label asp-for="Phone">@(isEn ? "Mobile number" : "شماره موبایل") <span>*</span></label><input asp-for="Phone" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="0912 000 0000" /><span asp-validation-for="Phone"></span></div>
+                    <div class="field-group"><label asp-for="Email">@(isEn ? "Email (optional)" : "ایمیل (اختیاری)")</label><input asp-for="Email" autocomplete="email" dir="ltr" placeholder="name@example.com" /><span asp-validation-for="Email"></span></div>
+                    <div class="field-group"><label asp-for="ServiceId">@(isEn ? "Service of interest" : "خدمت موردنظر")</label><select asp-for="ServiceId"><option value="">@(isEn ? "I am not sure yet" : "هنوز مطمئن نیستم")</option>@foreach (var service in services){<option value="@service.Id">@(isEn ? service.TitleEn : service.TitleFa)</option>}</select><span asp-validation-for="ServiceId"></span></div>
+                    <div class="field-group full"><label asp-for="PreferredDate">@(isEn ? "Preferred date" : "تاریخ پیشنهادی") <span>*</span></label><input asp-for="PreferredDate" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" /><small>@(isEn ? "Final availability will be confirmed by phone." : "زمان نهایی پس از تماس تلفنی تأیید می‌شود.")</small><span asp-validation-for="PreferredDate"></span></div>
+                    <div class="field-group full"><label asp-for="Notes">@(isEn ? "What would you like to discuss?" : "مایلید درباره چه موضوعی مشورت کنید؟")</label><textarea asp-for="Notes" rows="5" maxlength="1000" placeholder="@(isEn ? "Briefly share your concern, previous treatments, or questions." : "دغدغه، درمان‌های قبلی یا پرسش خود را کوتاه بنویسید.")"></textarea><span asp-validation-for="Notes"></span></div>
+                </div>
+                <div class="privacy-note"><i class="fa-solid fa-lock"></i><span>@(isEn ? "Your details are used only to coordinate this request. Do not include sensitive medical records here." : "اطلاعات شما فقط برای هماهنگی این درخواست استفاده می‌شود. مدارک یا اطلاعات پزشکی حساس را اینجا ارسال نکنید.")</span></div>
+                <button class="btn-primary-talia submit-button" type="submit">@(isEn ? "Send request" : "ارسال درخواست") <i class="fa-solid fa-arrow-left-long"></i></button>
+            </form>
+        </div>
+        <aside class="appointment-aside">
+            <p class="eyebrow light"><span></span>@(isEn ? "WHAT HAPPENS NEXT" : "مراحل بعد")</p>
+            <ol><li><b>01</b><span><strong>@(isEn ? "Review" : "بررسی درخواست")</strong><small>@(isEn ? "The team reviews your request." : "تیم کلینیک درخواست را بررسی می‌کند.")</small></span></li><li><b>02</b><span><strong>@(isEn ? "Phone coordination" : "هماهنگی تلفنی")</strong><small>@(isEn ? "An available time is discussed with you." : "زمان‌های در دسترس با شما هماهنگ می‌شود.")</small></span></li><li><b>03</b><span><strong>@(isEn ? "Consultation" : "جلسه مشاوره")</strong><small>@(isEn ? "Suitability and expectations are assessed before treatment." : "تناسب درمان و انتظارها پیش از اقدام بررسی می‌شود.")</small></span></li></ol>
+            <div class="medical-notice"><i class="fa-solid fa-triangle-exclamation"></i><p>@(isEn ? "This form is not for emergencies. For urgent medical concerns, contact emergency services." : "این فرم برای موارد اورژانسی نیست. در وضعیت فوری پزشکی با اورژانس تماس بگیرید.")</p></div>
+        </aside>
+    </div>
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

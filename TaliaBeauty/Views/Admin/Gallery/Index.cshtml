@@ -1,0 +1,46 @@
+@model IEnumerable<TaliaBeauty.Models.GalleryItem>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "مدیریت گالری";
+    ViewData["ActivePage"] = "gallery";
+}
+
+<div class="admin-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h6 class="fw-bold mb-0">تصاویر گالری</h6>
+        <a href="/Admin/Gallery/Create" class="btn btn-primary-talia btn-sm px-4">
+            <i class="fas fa-plus me-1"></i> افزودن تصویر
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 text-muted">
+            <i class="fas fa-images fa-3x mb-3" style="opacity:.3"></i>
+            <p>هنوز تصویری اضافه نشده است.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var g in Model)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="gallery-item" style="border-radius:12px;overflow:hidden;position:relative">
+                        <img src="@g.ImagePath" alt="@g.CaptionFa" style="width:100%;height:180px;object-fit:cover" />
+                        <div style="padding:10px;background:#fff;border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px">
+                            <p class="mb-1 small fw-bold">@g.CaptionFa</p>
+                            <form asp-controller="GalleryAdmin" asp-action="Delete" method="post" onsubmit="return confirm('حذف شود؟')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@g.Id" />
+                                <button class="btn btn-sm btn-outline-danger w-100">
+                                    <i class="fas fa-trash me-1"></i> حذف
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
