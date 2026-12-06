@@ -1,0 +1,59 @@
+@model TaliaBeauty.Models.Appointment
+@using TaliaBeauty.Booking
+@using TaliaBeauty.Models
+@inject BookingService Booking
+@{
+    var lang = ViewBag.Lang as string ?? "fa";
+    var isEn = lang == "en";
+    var a = Model;
+    var phone = ViewBag.Phone as string;
+    ViewData["Title"] = isEn ? "Your appointment" : "نوبت شما";
+    var (icon, cls, title) = a.Status switch
+    {
+        AppointmentStatus.Confirmed => ("fa-circle-check", "ok", isEn ? "Your appointment is confirmed" : "نوبت شما قطعی شد"),
+        AppointmentStatus.Pending => ("fa-hourglass-half", "wait", isEn ? "Booked — awaiting clinic confirmation" : "ثبت شد؛ در انتظار تأیید کلینیک"),
+        AppointmentStatus.Completed => ("fa-circle-check", "ok", isEn ? "Visit completed" : "مراجعه انجام شد"),
+        AppointmentStatus.Cancelled => ("fa-circle-xmark", "bad", isEn ? "Appointment cancelled" : "نوبت لغو شد"),
+        _ => ("fa-circle-exclamation", "bad", isEn ? "Missed appointment" : "عدم مراجعه")
+    };
+    var date = a.StartAt.HasValue ? DateOnly.FromDateTime(a.StartAt.Value) : DateOnly.FromDateTime(a.PreferredDate);
+}
+
+<section class="page-hero compact"><div class="container"><p class="eyebrow light justify-center"><span></span>@(isEn ? "APPOINTMENT" : "نوبت")</p><h1>@title</h1></div></section>
+
+<section class="appointment-page">
+    <div class="container receipt-wrap">
+        <div class="form-card receipt-card">
+            @if (ViewBag.Message is string msg) { <div class="success-panel" role="status"><i class="fa-solid fa-circle-check"></i><div><strong>@msg</strong></div></div> }
+            @if (ViewBag.Error is string err) { <div class="booking-alert" role="alert"><i class="fa-solid fa-circle-exclamation"></i><span>@err</span></div> }
+            <div class="receipt-head">
+                <span class="receipt-icon @cls"><i class="fa-solid @icon"></i></span>
+                <small>@(isEn ? "Tracking code" : "کد پیگیری")</small>
+                <strong class="receipt-code" dir="ltr">@a.TrackingCode</strong>
+            </div>
+            <dl class="receipt-grid">
+                <div><dt>@(isEn ? "Date" : "تاریخ")</dt><dd>@Jalali.Date(date, isEn, year: true)</dd></div>
+                <div><dt>@(isEn ? "Time" : "ساعت")</dt><dd>@(a.StartAt.HasValue ? $"{Jalali.Time(a.StartAt.Value, isEn)} – {Jalali.Time(a.EndAt!.Value, isEn)}" : "—")</dd></div>
+                <div><dt>@(isEn ? "Treatment" : "خدمت")</dt><dd>@(isEn ? a.Service?.TitleEn : a.Service?.TitleFa)</dd></div>
+                <div><dt>@(isEn ? "Practitioner" : "پزشک / کارشناس")</dt><dd>@(isEn ? a.Practitioner?.NameEn : a.Practitioner?.NameFa)</dd></div>
+                <div><dt>@(isEn ? "Name" : "نام")</dt><dd>@a.FullName</dd></div>
+                <div><dt>@(isEn ? "Mobile" : "موبایل")</dt><dd dir="ltr">@a.Phone</dd></div>
+            </dl>
+            @if (a.Status is AppointmentStatus.Confirmed or AppointmentStatus.Pending)
+            {
+                <div class="privacy-note"><i class="fa-solid fa-location-dot"></i><span>@(isEn ? "Please arrive 10 minutes early. Keep your tracking code to manage this appointment." : "لطفاً ۱۰ دقیقه زودتر تشریف بیاورید. کد پیگیری را برای مدیریت نوبت نگه دارید.")</span></div>
+            }
+            <div class="receipt-actions">
+                @if (phone != null && Booking.CanCustomerCancel(a))
+                {
+                    <form asp-action="Cancel" asp-route-lang="@lang" method="post" onsubmit="return confirm('@(isEn ? "Cancel this appointment?" : "این نوبت لغو شود؟")')">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="code" value="@a.TrackingCode" /><input type="hidden" name="phone" value="@phone" />
+                        <button class="btn-outline-dark" type="submit"><i class="fa-solid fa-xmark"></i> @(isEn ? "Cancel appointment" : "لغو نوبت")</button>
+                    </form>
+                }
+                <a class="btn-primary-talia" asp-action="Index" asp-route-lang="@lang">@(isEn ? "Book another appointment" : "رزرو نوبت دیگر")</a>
+            </div>
+        </div>
+    </div>
+</section>

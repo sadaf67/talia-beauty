@@ -28,4 +28,7 @@ public sealed class ServiceFormViewModel
     public int SortOrder { get; set; } = 1;
 
     public bool IsActive { get; set; } = true;
+
+    [Range(5, 720, ErrorMessage = "مدت جلسه بین ۵ تا ۷۲۰ دقیقه است")]
+    public int DurationMinutes { get; set; } = 60;
 }

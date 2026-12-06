@@ -1,0 +1,22 @@
+@model string?
+@{
+    var lang = ViewBag.Lang as string ?? "fa";
+    var isEn = lang == "en";
+    ViewData["Title"] = isEn ? "Track appointment" : "پیگیری نوبت";
+}
+
+<section class="page-hero compact"><div class="container"><p class="eyebrow light justify-center"><span></span>@(isEn ? "MANAGE" : "پیگیری")</p><h1>@(isEn ? "Track or cancel your appointment" : "پیگیری یا لغو نوبت")</h1><p>@(isEn ? "Enter the tracking code from your SMS and the mobile number you booked with." : "کد پیگیری پیامک‌شده و شماره موبایلی را که با آن رزرو کرده‌اید وارد کنید.")</p></div></section>
+
+<section class="appointment-page">
+    <div class="container receipt-wrap">
+        <form class="form-card receipt-card" asp-action="Track" asp-route-lang="@lang" method="post">
+            @Html.AntiForgeryToken()
+            @if (ViewBag.Error is string err) { <div class="booking-alert" role="alert"><i class="fa-solid fa-circle-exclamation"></i><span>@err</span></div> }
+            <div class="form-grid">
+                <div class="field-group"><label for="code">@(isEn ? "Tracking code" : "کد پیگیری")</label><input id="code" name="code" value="@Model" dir="ltr" required maxlength="12" autocomplete="off" style="text-transform:uppercase" /></div>
+                <div class="field-group"><label for="phone">@(isEn ? "Mobile number" : "شماره موبایل")</label><input id="phone" name="phone" dir="ltr" inputmode="tel" required maxlength="20" placeholder="0912 000 0000" /></div>
+            </div>
+            <button class="btn-primary-talia submit-button" type="submit">@(isEn ? "Find appointment" : "نمایش نوبت") <i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+    </div>
+</section>

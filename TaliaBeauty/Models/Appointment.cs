@@ -7,7 +7,8 @@ namespace TaliaBeauty.Models
         Pending,
         Confirmed,
         Cancelled,
-        Completed
+        Completed,
+        NoShow
     }
 
     public class Appointment
@@ -34,5 +35,20 @@ namespace TaliaBeauty.Models
 
         public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        // ── نوبت‌دهی زمان‌دار (برای درخواست‌های قدیمی خالی است) ──
+        public int? PractitionerId { get; set; }
+        public Practitioner? Practitioner { get; set; }
+        /// <summary>زمان شروع و پایان به وقت تهران.</summary>
+        public DateTime? StartAt { get; set; }
+        public DateTime? EndAt { get; set; }
+        [MaxLength(12)] public string? TrackingCode { get; set; }
+        [MaxLength(10)] public string Source { get; set; } = "online";
+        [MaxLength(5)] public string Lang { get; set; } = "fa";
+        [MaxLength(1000)] public string? AdminNote { get; set; }
+        [MaxLength(300)] public string? CancelReason { get; set; }
+        public bool ReminderSent { get; set; }
+
+        public bool IsScheduled => StartAt.HasValue && PractitionerId.HasValue;
     }
 }

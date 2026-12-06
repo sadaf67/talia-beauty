@@ -12,10 +12,25 @@ namespace TaliaBeauty.Data
         public DbSet<GalleryItem> GalleryItems { get; set; }
         public DbSet<Appointment> Appointments { get; set; }
         public DbSet<Testimonial> Testimonials { get; set; }
+        public DbSet<Practitioner> Practitioners { get; set; }
+        public DbSet<PractitionerService> PractitionerServices { get; set; }
+        public DbSet<WorkingHour> WorkingHours { get; set; }
+        public DbSet<TimeOff> TimeOffs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            builder.Entity<PractitionerService>().HasKey(x => new { x.PractitionerId, x.ServiceId });
+            builder.Entity<PractitionerService>().HasOne(x => x.Practitioner).WithMany(p => p.Services).HasForeignKey(x => x.PractitionerId).OnDelete(DeleteBehavior.Cascade);
+            builder.Entity<PractitionerService>().HasOne(x => x.Service).WithMany().HasForeignKey(x => x.ServiceId).OnDelete(DeleteBehavior.Cascade);
+            builder.Entity<WorkingHour>().HasKey(x => new { x.PractitionerId, x.Weekday });
+            builder.Entity<WorkingHour>().HasOne(x => x.Practitioner).WithMany(p => p.WorkingHours).HasForeignKey(x => x.PractitionerId).OnDelete(DeleteBehavior.Cascade);
+            builder.Entity<TimeOff>().HasOne(x => x.Practitioner).WithMany().HasForeignKey(x => x.PractitionerId).OnDelete(DeleteBehavior.Cascade);
+            builder.Entity<TimeOff>().HasIndex(x => new { x.DateFrom, x.DateTo });
+            builder.Entity<Appointment>().HasOne(a => a.Practitioner).WithMany().HasForeignKey(a => a.PractitionerId).OnDelete(DeleteBehavior.SetNull);
+            builder.Entity<Appointment>().HasIndex(a => a.TrackingCode).IsUnique().HasFilter("[TrackingCode] IS NOT NULL");
+            builder.Entity<Appointment>().HasIndex(a => new { a.PractitionerId, a.StartAt });
 
             var seededAt = new DateTime(2026, 6, 15, 12, 0, 0, DateTimeKind.Utc);
 

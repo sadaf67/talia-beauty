@@ -1,0 +1,108 @@
+@model TaliaBeauty.Models.Appointment
+@using TaliaBeauty.Booking
+@using TaliaBeauty.Models
+@{
+    Layout = "_AdminLayout";
+    var a = Model;
+    ViewData["Title"] = "نوبت " + (a.TrackingCode ?? "#" + a.Id);
+    ViewData["ActivePage"] = "appointments";
+    var people = ViewBag.Practitioners as List<Practitioner> ?? [];
+    var history = ViewBag.History as List<Appointment> ?? [];
+    var today = TehranClock.Today;
+    var active = a.IsScheduled && a.Status is AppointmentStatus.Pending or AppointmentStatus.Confirmed;
+    var duration = a.IsScheduled ? (int)(a.EndAt!.Value - a.StartAt!.Value).TotalMinutes : 60;
+    var back = a.StartAt.HasValue ? $"/Admin/Calendar/Index?date={a.StartAt:yyyy-MM-dd}" : "/Admin/Appointments/Index?filter=requests";
+}
+
+@if (TempData["Ok"] is string ok) { <div class="alert alert-success py-2 small">@ok</div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-danger py-2 small">@err</div> }
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="admin-card">
+            <div class="d-flex align-items-center gap-2 mb-3"><h6 class="fw-bold mb-0">@a.FullName</h6><partial name="~/Views/Admin/Appointments/_Status.cshtml" model="a.Status" /><a href="@back" class="ms-auto small">بازگشت</a></div>
+            <div class="row g-3 small">
+                <div class="col-6"><div class="text-muted">موبایل</div><a href="tel:@a.Phone" dir="ltr">@a.Phone</a></div>
+                <div class="col-6"><div class="text-muted">کد پیگیری</div><b dir="ltr">@(a.TrackingCode ?? "—")</b> @(a.Source == "admin" ? "(ثبت حضوری/تلفنی)" : a.Source == "online" ? "(رزرو آنلاین)" : "(فرم درخواست قدیمی)")</div>
+                <div class="col-6"><div class="text-muted">زمان</div><b>@(a.StartAt.HasValue ? $"{Jalali.Date(DateOnly.FromDateTime(a.StartAt.Value), year: true)} · {Jalali.Time(a.StartAt.Value)} تا {Jalali.Time(a.EndAt!.Value)}" : "بدون ساعت — درخواست برای " + Jalali.Date(DateOnly.FromDateTime(a.PreferredDate)))</b></div>
+                <div class="col-6"><div class="text-muted">خدمت / پزشک</div><b>@(a.Service?.TitleFa ?? "—")</b> · @(a.Practitioner?.NameFa ?? "—")</div>
+                @if (a.Email != null) { <div class="col-6"><div class="text-muted">ایمیل</div><span dir="ltr">@a.Email</span></div> }
+                <div class="col-6"><div class="text-muted">زبان سایت</div>@(a.Lang == "en" ? "انگلیسی" : "فارسی")</div>
+                @if (a.Notes != null) { <div class="col-12"><div class="text-muted">توضیح مراجع</div>@a.Notes</div> }
+                @if (a.CancelReason != null) { <div class="col-12"><div class="text-muted">علت لغو</div>@a.CancelReason</div> }
+            </div>
+            <hr />
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var (st, label, cls) in new[] { (AppointmentStatus.Confirmed, "تأیید", "btn-outline-success"), (AppointmentStatus.Completed, "انجام شد", "btn-primary-talia"), (AppointmentStatus.NoShow, "عدم مراجعه", "btn-outline-warning"), (AppointmentStatus.Cancelled, "لغو + پیامک", "btn-outline-danger") })
+                {
+                    if (a.Status == st) continue;
+                    <form method="post" action="/Admin/Appointments/UpdateStatus" onsubmit="@(st == AppointmentStatus.Cancelled ? "return confirm('نوبت لغو و به مراجع پیامک شود؟')" : "")">
+                        @Html.AntiForgeryToken()<input type="hidden" name="id" value="@a.Id" /><input type="hidden" name="status" value="@st" /><input type="hidden" name="returnUrl" value="/Admin/Appointments/Details/@a.Id" />
+                        <button class="btn btn-sm @cls">@label</button>
+                    </form>
+                }
+                @if (active)
+                {
+                    <form method="post" action="/Admin/Appointments/Remind/@a.Id">@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-secondary"><i class="fas fa-sms"></i> ارسال یادآوری</button></form>
+                }
+            </div>
+        </div>
+
+        <form class="admin-card mt-3" method="post" action="/Admin/Appointments/Note/@a.Id">
+            @Html.AntiForgeryToken()
+            <label class="form-label small fw-bold">یادداشت داخلی (مراجع نمی‌بیند)</label>
+            <textarea name="adminNote" class="form-control" rows="3" maxlength="1000">@a.AdminNote</textarea>
+            <button class="btn btn-sm btn-outline-secondary mt-2">ذخیرهٔ یادداشت</button>
+        </form>
+    </div>
+
+    <div class="col-lg-5">
+        @if (active)
+        {
+            <form class="admin-card" method="post" action="/Admin/Appointments/Reschedule/@a.Id" id="moveForm">
+                @Html.AntiForgeryToken()
+                <h6 class="fw-bold mb-3">جابه‌جایی نوبت</h6>
+                <label class="form-label small">پزشک / کارشناس</label>
+                <select name="practitionerId" id="mP" class="form-select form-select-sm mb-2">
+                    @foreach (var p in people.Where(p => a.ServiceId == null || p.Services.Any(s => s.ServiceId == a.ServiceId))) { <option value="@p.Id" selected="@(p.Id == a.PractitionerId)">@p.NameFa</option> }
+                </select>
+                <label class="form-label small">روز</label>
+                <select name="date" id="mD" class="form-select form-select-sm mb-2">
+                    @for (var i = 0; i <= 60; i++) { var x = today.AddDays(i); <option value="@x.ToString("yyyy-MM-dd")" selected="@(x == DateOnly.FromDateTime(a.StartAt!.Value))">@Jalali.Date(x)</option> }
+                </select>
+                <label class="form-label small">ساعت (فقط خالی‌ها)</label>
+                <select name="minute" id="mT" class="form-select form-select-sm mb-3" required></select>
+                <button class="btn btn-sm btn-primary-talia px-3">ثبت و پیامک به مراجع</button>
+            </form>
+        }
+        <div class="admin-card mt-3">
+            <h6 class="fw-bold mb-2">سوابق این شماره</h6>
+            @if (history.Count == 0) { <p class="small text-muted mb-0">مراجعهٔ دیگری ثبت نشده.</p> }
+            @foreach (var h in history)
+            {
+                <a class="d-flex justify-content-between small py-2 border-bottom text-decoration-none text-reset" href="/Admin/Appointments/Details/@h.Id">
+                    <span>@(h.StartAt.HasValue ? Jalali.Short(DateOnly.FromDateTime(h.StartAt.Value)) : "درخواست") · @(h.Service?.TitleFa ?? "—")</span>
+                    <partial name="~/Views/Admin/Appointments/_Status.cshtml" model="h.Status" />
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+@if (active)
+{
+    <script>
+    (() => {
+        const P = document.getElementById('mP'), D = document.getElementById('mD'), T = document.getElementById('mT');
+        const current = { p: '@a.PractitionerId', d: '@a.StartAt!.Value.ToString("yyyy-MM-dd")', m: @TehranClock.MinuteOfDay(a.StartAt!.Value) };
+        async function load() {
+            const r = await fetch(`/Admin/Calendar/Slots?practitionerId=${P.value}&date=${D.value}&duration=@duration&exclude=@a.Id`);
+            const list = await r.json();
+            T.innerHTML = list.length ? list.map(s => `<option value="${s.minute}">${s.label}</option>`).join('') : '<option value="">ساعت خالی نیست</option>';
+            if (P.value === current.p && D.value === current.d) T.value = current.m;
+        }
+        P.onchange = load; D.onchange = load; load();
+    })();
+    </script>
+    }
+}

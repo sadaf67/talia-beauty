@@ -22,6 +22,8 @@ namespace TaliaBeauty.Models
         [System.ComponentModel.DataAnnotations.Schema.Column(TypeName = "decimal(18,2)")]
         public decimal? Price { get; set; }
         public int SortOrder { get; set; }
+        /// <summary>مدت جلسه برای محاسبهٔ ساعت‌های خالی (دقیقه).</summary>
+        public int DurationMinutes { get; set; } = 60;
         public bool IsActive { get; set; } = true;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }

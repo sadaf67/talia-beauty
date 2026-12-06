@@ -345,3 +345,93 @@ button, input, textarea, select { font: inherit; }
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     .reveal { opacity: 1; transform: none; }
 }
+
+/* ───── Online booking ───── */
+.booking-layout > * { min-width: 0; }
+.booking-card { padding: clamp(1.2rem,3vw,2.4rem); }
+.booking-alert { display: flex; gap: .7rem; align-items: flex-start; background: #fbeaea; border: 1px solid #efcaca; color: #7f2f2f; padding: .9rem 1.1rem; margin-bottom: 1.4rem; font-size: .8rem; border-radius: 10px; }
+.booking-alert i { margin-top: .3rem; }
+.bk-step { padding-bottom: 1.8rem; margin-bottom: 1.8rem; border-bottom: 1px solid var(--line); transition: opacity .3s; scroll-margin-top: 110px; }
+.bk-step:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.bk-step.is-locked { opacity: .38; pointer-events: none; }
+.bk-step h2 { display: flex; align-items: center; gap: .8rem; color: var(--forest); font-size: 1.05rem; font-weight: 600; margin: 0 0 1.1rem; }
+.bk-step h2 b { color: var(--gold); font: 500 .95rem Georgia,serif; }
+.bk-muted { color: var(--muted); font-size: .78rem; }
+.bk-options { display: grid; gap: .65rem; }
+.bk-people { grid-template-columns: repeat(2, 1fr); }
+.bk-option { display: flex; align-items: center; gap: .9rem; width: 100%; padding: .9rem 1rem; border: 1px solid #dfe4df; border-radius: 14px; background: #fbfcfa; text-align: start; cursor: pointer; transition: .2s; color: var(--ink); }
+.bk-option:hover { border-color: var(--sage); background: var(--white); }
+.bk-option.on { border-color: var(--forest); background: #eef4f1; box-shadow: 0 0 0 3px rgba(36,83,75,.09); }
+.bk-option[hidden] { display: none; }
+.bk-icon, .bk-avatar { width: 44px; height: 44px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: var(--cream); color: var(--forest); }
+.bk-avatar { border-radius: 50%; background: var(--c); color: #fff; font-weight: 700; }
+.bk-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bk-text strong { font-size: .86rem; font-weight: 600; }
+.bk-text small { color: var(--muted); font-size: .68rem; line-height: 1.7; }
+.bk-meta { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; font-size: .72rem; }
+.bk-meta b { color: var(--forest); font-weight: 600; }
+.bk-meta small { color: var(--muted); }
+.bk-days { display: flex; gap: .5rem; overflow-x: auto; padding: .2rem .1rem .9rem; scrollbar-width: thin; }
+.bk-day { flex: 0 0 76px; display: flex; flex-direction: column; align-items: center; padding: .6rem .3rem; border: 1px solid #dfe4df; border-radius: 14px; background: #fbfcfa; cursor: pointer; transition: .2s; color: var(--ink); }
+.bk-day small { font-size: .62rem; color: var(--muted); white-space: nowrap; }
+.bk-day b { font-size: 1.3rem; font-weight: 600; line-height: 1.4; }
+.bk-day i { font-style: normal; font-size: .64rem; color: var(--muted); }
+.bk-day em { font-style: normal; font-size: .6rem; color: #3b7a55; font-weight: 600; }
+.bk-day:hover { border-color: var(--sage); }
+.bk-day.on { background: var(--forest); border-color: var(--forest); color: #fff; }
+.bk-day.on small, .bk-day.on i { color: rgba(255,255,255,.7); }
+.bk-day.on em { color: #d8c69f; }
+.bk-day.off { opacity: .45; cursor: not-allowed; background: #f1f3f0; }
+.bk-day.off em { color: var(--muted); }
+.bk-slot-group h3 { font-size: .72rem; color: var(--muted); font-weight: 600; margin: .9rem 0 .55rem; }
+.bk-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: .5rem; }
+.bk-slot { height: 42px; border: 1px solid #d5dcd7; border-radius: 10px; background: var(--white); font-weight: 600; font-size: .85rem; cursor: pointer; transition: .15s; color: var(--ink); }
+.bk-slot:hover { border-color: var(--forest-2); color: var(--forest); }
+.bk-slot.on { background: var(--forest); border-color: var(--forest); color: #fff; }
+.bk-consent { display: flex; gap: .65rem; align-items: flex-start; font-size: .74rem; color: var(--ink); margin-top: 1.2rem; cursor: pointer; }
+.bk-consent input { margin-top: .4rem; accent-color: var(--forest); width: 16px; height: 16px; flex: 0 0 auto; }
+.bk-consent.is-invalid, .field-group input.is-invalid { color: var(--danger); border-color: var(--danger); }
+.submit-button:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+.booking-summary { position: sticky; top: 100px; }
+.booking-summary dl { margin: 1.2rem 0 0; }
+.booking-summary dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px dashed rgba(255,255,255,.14); font-size: .76rem; }
+.booking-summary dt { font-weight: 400; }
+.booking-summary dd { margin: 0; color: #fff; font-weight: 600; text-align: end; }
+.booking-summary a { color: #d8c69f; }
+.receipt-wrap { max-width: 720px; }
+.receipt-head { text-align: center; padding-bottom: 1.4rem; margin-bottom: 1.4rem; border-bottom: 1px dashed var(--line); }
+.receipt-icon { width: 66px; height: 66px; margin: 0 auto .8rem; display: grid; place-items: center; border-radius: 50%; font-size: 1.7rem; }
+.receipt-icon.ok { background: #e3f1e7; color: #2f6435; }
+.receipt-icon.wait { background: #fff1cc; color: #795c12; }
+.receipt-icon.bad { background: #f8dede; color: #843d3d; }
+.receipt-head small { display: block; color: var(--muted); font-size: .7rem; }
+.receipt-code { font: 600 1.5rem Manrope, sans-serif; letter-spacing: .2em; color: var(--forest); }
+.receipt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.4rem; margin: 0; }
+.receipt-grid dt { color: var(--muted); font-size: .68rem; font-weight: 400; }
+.receipt-grid dd { margin: 0; font-size: .86rem; font-weight: 600; color: var(--forest); }
+.receipt-actions { display: flex; gap: .7rem; flex-wrap: wrap; margin-top: 1.4rem; }
+.receipt-actions form { margin: 0; }
+@media (max-width: 991px) { .booking-summary { position: static; } }
+@media (max-width: 575px) { .bk-people, .receipt-grid { grid-template-columns: 1fr; } .bk-option { padding: .8rem; } .bk-meta { font-size: .66rem; } }
+
+/* ───── Admin calendar ───── */
+.cal-toolbar { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+.cal-toolbar h2 { font-size: 1rem; margin: 0 .6rem; color: var(--forest); }
+.cal-wrap { overflow: auto; max-height: calc(100vh - 220px); background: var(--white); border-radius: 14px; box-shadow: 0 3px 18px rgba(18,33,30,.05); }
+.cal-grid { display: grid; position: relative; min-width: max-content; }
+.cal-head { position: sticky; top: 0; z-index: 5; background: var(--white); border-bottom: 1px solid var(--line); height: 58px; display: flex; align-items: center; gap: .6rem; padding: 0 .8rem; font-size: .78rem; font-weight: 700; }
+.cal-head small { display: block; font-weight: 400; color: var(--muted); font-size: .66rem; }
+.cal-head .bk-avatar { width: 34px; height: 34px; font-size: .8rem; }
+.cal-corner { position: sticky; top: 0; z-index: 6; background: var(--white); border-bottom: 1px solid var(--line); height: 58px; }
+.cal-times { border-inline-end: 1px solid var(--line); }
+.cal-times div { font-size: .66rem; color: var(--muted); text-align: center; transform: translateY(-.55rem); }
+.cal-col { position: relative; min-width: 200px; border-inline-end: 1px solid var(--line); background-image: linear-gradient(var(--line) 1px, transparent 1px); background-size: 100% var(--hour); }
+.cal-off { position: absolute; inset-inline: 0; background: repeating-linear-gradient(-45deg, #f1f3f0 0 6px, #f8f9f7 6px 12px); }
+.cal-ev { position: absolute; inset-inline: 4px; border-radius: 9px; padding: .3rem .5rem; font-size: .68rem; line-height: 1.55; overflow: hidden; text-decoration: none; color: var(--ink); background: color-mix(in srgb, var(--c) 14%, white); border-inline-start: 4px solid var(--c); z-index: 2; }
+.cal-ev:hover { box-shadow: 0 6px 18px rgba(18,33,30,.15); z-index: 3; color: var(--ink); }
+.cal-ev b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-ev.Completed { opacity: .6; }
+.cal-ev.NoShow { --c: #a43f3f; }
+.cal-ev.Pending { border-inline-start-style: dashed; }
+.cal-now { position: absolute; inset-inline: 0; height: 2px; background: #c0392b; z-index: 4; pointer-events: none; }
+.badge-noshow { background: #f3e1d4; color: #8a4b20; padding: .38rem .55rem; border-radius: 999px; font-weight: 500; }

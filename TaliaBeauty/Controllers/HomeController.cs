@@ -9,35 +9,13 @@ using TaliaBeauty.Models.ViewModels;
 
 namespace TaliaBeauty.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController : LocalizedController
     {
         private readonly AppDbContext _db;
 
         public HomeController(AppDbContext db)
         {
             _db = db;
-        }
-
-        public override void OnActionExecuting(ActionExecutingContext context)
-        {
-            var requested = context.HttpContext.Request.Query["lang"].ToString();
-            var stored = context.HttpContext.Request.Cookies["talia-lang"];
-            var lang = requested is "fa" or "en" ? requested : stored is "fa" or "en" ? stored : "fa";
-
-            if (requested is "fa" or "en")
-            {
-                context.HttpContext.Response.Cookies.Append("talia-lang", lang, new CookieOptions
-                {
-                    HttpOnly = true,
-                    IsEssential = true,
-                    SameSite = SameSiteMode.Lax,
-                    Secure = context.HttpContext.Request.IsHttps,
-                    MaxAge = TimeSpan.FromDays(365)
-                });
-            }
-
-            ViewBag.Lang = lang;
-            base.OnActionExecuting(context);
         }
 
         public async Task<IActionResult> Index()
@@ -63,15 +41,9 @@ namespace TaliaBeauty.Controllers
             return View(items);
         }
 
-        public async Task<IActionResult> Appointment(int? serviceId = null)
-        {
-            await LoadServicesAsync();
-            return View(new AppointmentRequestViewModel
-            {
-                ServiceId = serviceId,
-                PreferredDate = DateTime.Today.AddDays(1)
-            });
-        }
+        // فرم قدیمی «درخواست نوبت» جای خود را به رزرو آنلاین زمان‌دار داده است
+        public IActionResult Appointment(int? serviceId = null)
+            => RedirectToAction("Index", "Booking", new { serviceId, lang = Lang });
 
         [HttpPost]
         [ValidateAntiForgeryToken]

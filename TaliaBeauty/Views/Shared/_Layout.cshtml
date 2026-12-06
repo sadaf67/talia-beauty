@@ -71,8 +71,8 @@
                     <li class="nav-item"><a class="nav-link @(currentPath.Contains("Gallery") ? "active" : "")" asp-controller="Home" asp-action="Gallery" asp-route-lang="@lang">@(isEn ? "Gallery" : "گالری")</a></li>
                     <li class="nav-item"><a class="nav-link @(currentPath.Contains("Contact") ? "active" : "")" asp-controller="Home" asp-action="Contact" asp-route-lang="@lang">@(isEn ? "Contact" : "تماس")</a></li>
                 </ul>
-                <a class="btn-nav" asp-controller="Home" asp-action="Appointment" asp-route-lang="@lang">
-                    @(isEn ? "Request appointment" : "درخواست نوبت") <i class="fa-solid fa-arrow-left-long"></i>
+                <a class="btn-nav" asp-controller="Booking" asp-action="Index" asp-route-lang="@lang">
+                    @(isEn ? "Book online" : "رزرو آنلاین نوبت") <i class="fa-solid fa-arrow-left-long"></i>
                 </a>
             </div>
         </div>
@@ -94,7 +94,8 @@
                     <h2>@(isEn ? "Quick access" : "دسترسی سریع")</h2>
                     <a asp-controller="Home" asp-action="Services" asp-route-lang="@lang">@(isEn ? "Services" : "خدمات")</a>
                     <a asp-controller="Home" asp-action="About" asp-route-lang="@lang">@(isEn ? "Our approach" : "رویکرد ما")</a>
-                    <a asp-controller="Home" asp-action="Appointment" asp-route-lang="@lang">@(isEn ? "Appointment" : "درخواست نوبت")</a>
+                    <a asp-controller="Booking" asp-action="Index" asp-route-lang="@lang">@(isEn ? "Book online" : "رزرو آنلاین نوبت")</a>
+                    <a asp-controller="Booking" asp-action="Track" asp-route-lang="@lang">@(isEn ? "Track / cancel appointment" : "پیگیری و لغو نوبت")</a>
                 </div>
                 <div>
                     <h2>@(isEn ? "Contact" : "ارتباط")</h2>

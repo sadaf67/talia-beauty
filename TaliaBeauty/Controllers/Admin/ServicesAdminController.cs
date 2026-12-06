@@ -33,6 +33,7 @@ namespace TaliaBeauty.Controllers.Admin
                     IconClass = string.IsNullOrWhiteSpace(model.IconClass) ? "fa-sparkles" : model.IconClass.Trim(),
                     Price = model.Price,
                     SortOrder = model.SortOrder,
+                    DurationMinutes = model.DurationMinutes,
                     IsActive = model.IsActive,
                     CreatedAt = DateTime.UtcNow
                 });
@@ -56,6 +57,7 @@ namespace TaliaBeauty.Controllers.Admin
                 IconClass = item.IconClass,
                 Price = item.Price,
                 SortOrder = item.SortOrder,
+                DurationMinutes = item.DurationMinutes,
                 IsActive = item.IsActive
             });
         }
@@ -75,6 +77,7 @@ namespace TaliaBeauty.Controllers.Admin
                 item.IconClass = string.IsNullOrWhiteSpace(model.IconClass) ? "fa-sparkles" : model.IconClass.Trim();
                 item.Price = model.Price;
                 item.SortOrder = model.SortOrder;
+                item.DurationMinutes = model.DurationMinutes;
                 item.IsActive = model.IsActive;
                 await _db.SaveChangesAsync();
                 return Redirect("/Admin/Services/Index");

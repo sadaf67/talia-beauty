@@ -1,0 +1,148 @@
+@model TaliaBeauty.Controllers.Admin.CalendarController.DayModel
+@using TaliaBeauty.Booking
+@using TaliaBeauty.Models
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "تقویم نوبت‌ها";
+    ViewData["ActivePage"] = "calendar";
+    var d = Model.Date;
+    var today = TehranClock.Today;
+    var weekday = TehranClock.PersianWeekday(d);
+    const int Hour = 80; // پیکسل در ساعت
+    var dayHours = Model.Practitioners.Select(p => p.WorkingHours.FirstOrDefault(w => w.Weekday == weekday)).Where(h => h != null).ToList();
+    var from = Math.Min(540, dayHours.Count > 0 ? dayHours.Min(h => h!.StartMinute) / 60 * 60 : 540);
+    var to = Math.Max(1200, dayHours.Count > 0 ? (dayHours.Max(h => h!.EndMinute) + 59) / 60 * 60 : 1200);
+    double Px(int m) => (m - from) * Hour / 60.0;
+    int Min(DateTime t) => TehranClock.MinuteOfDay(t);
+    string Initial(string n) => n.Replace("دکتر ", "")[..1];
+}
+
+@if (TempData["Ok"] is string ok) { <div class="alert alert-success py-2 small">@ok</div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-danger py-2 small">@err</div> }
+
+<div class="cal-toolbar">
+    <a class="btn btn-sm btn-outline-secondary" href="?date=@d.AddDays(-1).ToString("yyyy-MM-dd")"><i class="fas fa-chevron-right"></i> روز قبل</a>
+    <a class="btn btn-sm btn-outline-secondary" href="?date=@today.ToString("yyyy-MM-dd")">امروز</a>
+    <a class="btn btn-sm btn-outline-secondary" href="?date=@d.AddDays(1).ToString("yyyy-MM-dd")">روز بعد <i class="fas fa-chevron-left"></i></a>
+    <h2>@Jalali.Date(d, year: true)</h2>
+    <select class="form-select form-select-sm w-auto" onchange="location.href='?date='+this.value">
+        @for (var i = -30; i <= 60; i++) { var x = today.AddDays(i); <option value="@x.ToString("yyyy-MM-dd")" selected="@(x == d)">@Jalali.Date(x)@(x == today ? " (امروز)" : "")</option> }
+    </select>
+    <span class="ms-auto small text-muted">@Jalali.Digits(Model.Appointments.Count) نوبت</span>
+    <button class="btn btn-sm btn-primary-talia px-3" type="button" data-bs-toggle="modal" data-bs-target="#newAppt"><i class="fas fa-plus"></i> نوبت حضوری / تلفنی</button>
+</div>
+
+@if (Model.Practitioners.Count == 0)
+{
+    <div class="admin-card text-center text-muted">ابتدا از بخش «پزشکان و کارشناسان» افراد و شیفت‌ها را تعریف کنید.</div>
+}
+else
+{
+    <div class="cal-wrap" id="calWrap">
+        <div class="cal-grid" style="grid-template-columns:56px repeat(@Model.Practitioners.Count, minmax(200px,1fr))">
+            <div class="cal-corner"></div>
+            @foreach (var p in Model.Practitioners)
+            {
+                var h = p.WorkingHours.FirstOrDefault(w => w.Weekday == weekday);
+                var fullOff = Model.TimeOffs.Any(t => (t.PractitionerId == p.Id || t.PractitionerId == null) && t.StartMinute == null);
+                <div class="cal-head"><span class="bk-avatar" style="--c:@p.Color">@Initial(p.NameFa)</span><div>@p.NameFa<small>@(h == null || fullOff ? "حضور ندارد" : $"{Jalali.Time(h.StartMinute)} تا {Jalali.Time(h.EndMinute)}")</small></div></div>
+            }
+            <div class="cal-times" style="height:@Px(to)px">
+                @for (var m = from; m < to; m += 60) { <div style="height:@(Hour)px">@Jalali.Time(m)</div> }
+            </div>
+            @foreach (var p in Model.Practitioners)
+            {
+                var h = p.WorkingHours.FirstOrDefault(w => w.Weekday == weekday);
+                var offs = Model.TimeOffs.Where(t => t.PractitionerId == p.Id || t.PractitionerId == null).ToList();
+                <div class="cal-col" style="--hour:@(Hour)px;height:@Px(to)px" data-practitioner="@p.Id" data-from="@from" data-hour="@Hour">
+                    @if (h == null || offs.Any(t => t.StartMinute == null))
+                    {
+                        <div class="cal-off" style="top:0;height:@Px(to)px"></div>
+                    }
+                    else
+                    {
+                        <div class="cal-off" style="top:0;height:@Px(h.StartMinute)px"></div>
+                        <div class="cal-off" style="top:@Px(h.EndMinute)px;height:@(Px(to) - Px(h.EndMinute))px"></div>
+                        if (h.BreakStartMinute is int bs && h.BreakEndMinute is int be)
+                        {
+                            <div class="cal-off" style="top:@Px(bs)px;height:@(Px(be) - Px(bs))px" title="استراحت"></div>
+                        }
+                        foreach (var t in offs)
+                        {
+                            <div class="cal-off" style="top:@Px(t.StartMinute!.Value)px;height:@(Px(t.EndMinute!.Value) - Px(t.StartMinute.Value))px" title="@t.Reason"></div>
+                        }
+                    }
+                    @foreach (var a in Model.Appointments.Where(x => x.PractitionerId == p.Id))
+                    {
+                        var s = Min(a.StartAt!.Value); var e = Min(a.EndAt!.Value);
+                        <a class="cal-ev @a.Status" style="--c:@p.Color;top:@(Px(s) + 1)px;height:@Math.Max(26, Px(e) - Px(s) - 2)px" href="/Admin/Appointments/Details/@a.Id" title="@a.FullName — @a.Service?.TitleFa">
+                            <span class="fw-bold">@Jalali.Time(s)–@Jalali.Time(e)</span> @(a.Source == "admin" ? "☎" : "🌐")
+                            <b>@a.FullName</b>@a.Service?.TitleFa@(a.Notes != null ? " · 📝" : "")
+                        </a>
+                    }
+                </div>
+            }
+            @if (d == today && Min(TehranClock.Now) > from && Min(TehranClock.Now) < to)
+            {
+                <div class="cal-now" style="top:@(58 + Px(Min(TehranClock.Now)))px;grid-column:1/-1"></div>
+            }
+        </div>
+    </div>
+    <p class="small text-muted mt-2">روی خانهٔ خالی کلیک کنید تا نوبت حضوری ثبت شود · 🌐 رزرو آنلاین · ☎ ثبت توسط کلینیک · خط‌چین = در انتظار تأیید · راه‌راه = خارج از شیفت</p>
+}
+
+<div class="modal fade" id="newAppt" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><form class="modal-content" method="post" action="/Admin/Calendar/Create" id="newForm">
+        @Html.AntiForgeryToken()
+        <div class="modal-header"><h6 class="modal-title fw-bold">ثبت نوبت حضوری / تلفنی</h6><button type="button" class="btn-close ms-0 me-auto" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body"><div class="row g-2">
+            <div class="col-6"><label class="form-label small">پزشک / کارشناس</label><select name="practitionerId" id="nP" class="form-select form-select-sm">
+                @foreach (var p in Model.Practitioners) { <option value="@p.Id" data-services="@string.Join(",", p.Services.Select(x => x.ServiceId))">@p.NameFa</option> }
+            </select></div>
+            <div class="col-6"><label class="form-label small">خدمت</label><select name="serviceId" id="nS" class="form-select form-select-sm">
+                @foreach (var s in Model.Services) { <option value="@s.Id" data-duration="@s.DurationMinutes">@s.TitleFa (@Jalali.Digits(s.DurationMinutes)′)</option> }
+            </select></div>
+            <div class="col-6"><label class="form-label small">روز</label><select name="date" id="nD" class="form-select form-select-sm">
+                @for (var i = 0; i <= 60; i++) { var x = today.AddDays(i); <option value="@x.ToString("yyyy-MM-dd")" selected="@(x == d)">@Jalali.Date(x)</option> }
+            </select></div>
+            <div class="col-6"><label class="form-label small">ساعت (فقط خالی‌ها)</label><select name="minute" id="nT" class="form-select form-select-sm" required></select></div>
+            <div class="col-6"><label class="form-label small">نام مراجع</label><input name="fullName" class="form-control form-control-sm" required maxlength="100" /></div>
+            <div class="col-6"><label class="form-label small">موبایل</label><input name="phone" class="form-control form-control-sm" dir="ltr" required maxlength="20" /></div>
+            <div class="col-12"><label class="form-label small">توضیح</label><input name="notes" class="form-control form-control-sm" maxlength="1000" /></div>
+        </div></div>
+        <div class="modal-footer"><button class="btn btn-primary-talia btn-sm px-4">ثبت و ارسال پیامک</button></div>
+    </form></div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const P = document.getElementById('nP'), S = document.getElementById('nS'), D = document.getElementById('nD'), T = document.getElementById('nT');
+    let wanted = null;
+    function filterServices() {
+        const ok = (P.selectedOptions[0]?.dataset.services || '').split(',');
+        [...S.options].forEach(o => o.hidden = !ok.includes(o.value));
+        if (S.selectedOptions[0]?.hidden) { const f = [...S.options].find(o => !o.hidden); if (f) S.value = f.value; }
+    }
+    async function loadSlots() {
+        const dur = S.selectedOptions[0]?.dataset.duration || 60;
+        T.innerHTML = '<option value="">…</option>';
+        const r = await fetch(`/Admin/Calendar/Slots?practitionerId=${P.value}&date=${D.value}&duration=${dur}`);
+        const list = await r.json();
+        T.innerHTML = list.length ? list.map(s => `<option value="${s.minute}">${s.label}</option>`).join('') : '<option value="">ساعت خالی نیست</option>';
+        if (wanted != null) { const best = list.find(s => s.minute >= wanted); if (best) T.value = best.minute; wanted = null; }
+    }
+    P.onchange = () => { filterServices(); loadSlots(); }; S.onchange = loadSlots; D.onchange = loadSlots;
+    document.getElementById('newAppt').addEventListener('show.bs.modal', () => { filterServices(); loadSlots(); });
+    document.querySelectorAll('.cal-col').forEach(col => col.addEventListener('click', e => {
+        if (e.target.closest('.cal-ev')) return;
+        const y = e.clientY - col.getBoundingClientRect().top;
+        wanted = Math.floor((+col.dataset.from + y * 60 / +col.dataset.hour) / 15) * 15;
+        P.value = col.dataset.practitioner;
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('newAppt')).show();
+    }));
+    const now = document.querySelector('.cal-now');
+    if (now) document.getElementById('calWrap').scrollTop = Math.max(0, now.offsetTop - 180);
+})();
+</script>
+}

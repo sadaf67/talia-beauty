@@ -1,0 +1,41 @@
+@model List<TaliaBeauty.Models.Practitioner>
+@using TaliaBeauty.Booking
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "پزشکان و کارشناسان";
+    ViewData["ActivePage"] = "practitioners";
+}
+
+@if (TempData["Ok"] is string ok) { <div class="alert alert-success py-2 small">@ok</div> }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted small mb-0">هر نفر شیفت هفتگی و خدماتی دارد که انجام می‌دهد؛ ساعت‌های خالی رزرو آنلاین از همین‌ها محاسبه می‌شود.</p>
+    <a href="/Admin/Practitioners/Edit" class="btn btn-primary-talia btn-sm px-3"><i class="fas fa-plus me-1"></i> افزودن</a>
+</div>
+<div class="row g-3">
+    @foreach (var p in Model)
+    {
+        <div class="col-md-6 col-xl-4">
+            <div class="admin-card h-100 d-flex flex-column gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="bk-avatar" style="--c:@p.Color">@p.NameFa.Replace("دکتر ", "")[..1]</span>
+                    <div class="flex-grow-1"><b>@p.NameFa</b><div class="small text-muted">@p.TitleFa</div></div>
+                    @if (!p.IsActive) { <span class="badge bg-secondary">غیرفعال</span> }
+                </div>
+                <div class="small"><i class="far fa-clock text-muted"></i>
+                    @if (p.WorkingHours.Count == 0) { <span class="text-danger">شیفتی تعریف نشده</span> }
+                    else { @string.Join("، ", p.WorkingHours.OrderBy(w => w.Weekday).Select(w => $"{Jalali.WeekdaysFa[w.Weekday]} {Jalali.Time(w.StartMinute)}–{Jalali.Time(w.EndMinute)}")) }
+                </div>
+                <div class="small text-muted"><i class="fas fa-spa"></i> @(p.Services.Count == 0 ? "خدمتی انتخاب نشده" : string.Join("، ", p.Services.Select(s => s.Service?.TitleFa)))</div>
+                <div class="mt-auto d-flex gap-2 pt-2">
+                    <a href="/Admin/Practitioners/Edit/@p.Id" class="btn btn-sm btn-outline-secondary"><i class="fas fa-pen"></i> ویرایش</a>
+                    <a href="/Admin/Calendar/Index" class="btn btn-sm btn-outline-secondary"><i class="fas fa-calendar-day"></i> تقویم</a>
+                    <form method="post" action="/Admin/Practitioners/Delete/@p.Id" class="ms-auto" onsubmit="return confirm('حذف شود؟ اگر سابقهٔ نوبت داشته باشد فقط غیرفعال می‌شود.')">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    @if (Model.Count == 0) { <div class="col-12"><div class="admin-card text-center text-muted">هنوز کسی تعریف نشده است.</div></div> }
+</div>

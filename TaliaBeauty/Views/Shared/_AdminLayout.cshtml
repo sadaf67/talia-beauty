@@ -20,8 +20,17 @@
             <a href="/Admin/Dashboard/Index" class="admin-nav-link @(ViewData["ActivePage"]?.ToString() == "dashboard" ? "active" : "")">
                 <i class="fas fa-tachometer-alt"></i> داشبورد
             </a>
+            <a href="/Admin/Calendar/Index" class="admin-nav-link @(ViewData["ActivePage"]?.ToString() == "calendar" ? "active" : "")">
+                <i class="fas fa-calendar-day"></i> تقویم نوبت‌ها
+            </a>
             <a href="/Admin/Appointments/Index" class="admin-nav-link @(ViewData["ActivePage"]?.ToString() == "appointments" ? "active" : "")">
-                <i class="fas fa-calendar-check"></i> نوبت‌ها
+                <i class="fas fa-calendar-check"></i> لیست نوبت‌ها
+            </a>
+            <a href="/Admin/Practitioners/Index" class="admin-nav-link @(ViewData["ActivePage"]?.ToString() == "practitioners" ? "active" : "")">
+                <i class="fas fa-user-doctor"></i> پزشکان و کارشناسان
+            </a>
+            <a href="/Admin/Calendar/TimeOff" class="admin-nav-link @(ViewData["ActivePage"]?.ToString() == "timeoff" ? "active" : "")">
+                <i class="fas fa-umbrella-beach"></i> مرخصی و تعطیلی
             </a>
             <a href="/Admin/Services/Index" class="admin-nav-link @(ViewData["ActivePage"]?.ToString() == "services" ? "active" : "")">
                 <i class="fas fa-spa"></i> خدمات

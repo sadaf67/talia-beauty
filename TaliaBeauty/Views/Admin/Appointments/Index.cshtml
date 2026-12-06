@@ -1,82 +1,68 @@
 @model IEnumerable<TaliaBeauty.Models.Appointment>
+@using TaliaBeauty.Booking
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = "مدیریت نوبت‌ها";
     ViewData["ActivePage"] = "appointments";
+    var filter = ViewBag.Filter as string ?? "upcoming";
+    var tabs = new[] { ("upcoming", "پیش رو"), ("past", "گذشته"), ("requests", "درخواست‌های قدیمی (بدون ساعت)"), ("all", "همه") };
 }
+
+@if (TempData["Error"] is string err) { <div class="alert alert-danger py-2 small">@err</div> }
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    @foreach (var (k, t) in tabs) { <a href="?filter=@k" class="btn btn-sm @(k == filter ? "btn-primary-talia" : "btn-outline-secondary")">@t</a> }
+    <form class="ms-auto d-flex gap-2" method="get"><input type="hidden" name="filter" value="@filter" /><input name="q" value="@ViewBag.Q" class="form-control form-control-sm" placeholder="نام، موبایل یا کد پیگیری" /><button class="btn btn-sm btn-outline-secondary"><i class="fas fa-search"></i></button></form>
+    <a href="/Admin/Calendar/Index" class="btn btn-sm btn-primary-talia"><i class="fas fa-calendar-day"></i> تقویم</a>
+</div>
 
 <div class="admin-card">
     <div class="table-responsive">
         <table class="table table-hover align-middle">
             <thead class="table-light">
-                <tr>
-                    <th>#</th>
-                    <th>نام</th>
-                    <th>تلفن</th>
-                    <th>ایمیل</th>
-                    <th>خدمت</th>
-                    <th>تاریخ</th>
-                    <th>ثبت</th>
-                    <th>وضعیت</th>
-                    <th>عملیات</th>
-                </tr>
+                <tr><th>زمان</th><th>مراجع</th><th>تلفن</th><th>خدمت</th><th>پزشک / کارشناس</th><th>کد</th><th>وضعیت</th><th>عملیات</th></tr>
             </thead>
             <tbody>
                 @foreach (var a in Model)
                 {
                     <tr>
-                        <td class="text-muted small">@a.Id</td>
-                        <td class="fw-bold">@a.FullName</td>
-                        <td>@a.Phone</td>
-                        <td><small>@(a.Email ?? "—")</small></td>
+                        <td>@if (a.StartAt.HasValue) { <b>@Jalali.Short(DateOnly.FromDateTime(a.StartAt.Value))</b><br /><small class="text-muted">@Jalali.Time(a.StartAt.Value)</small> }
+                            else { <small class="text-muted">درخواست برای<br />@Jalali.Short(DateOnly.FromDateTime(a.PreferredDate))</small> }</td>
+                        <td class="fw-bold"><a href="/Admin/Appointments/Details/@a.Id" class="text-decoration-none">@a.FullName</a></td>
+                        <td dir="ltr" class="text-end small">@a.Phone</td>
                         <td><small>@(a.Service?.TitleFa ?? "—")</small></td>
-                        <td><small>@a.PreferredDate.ToString("yyyy/MM/dd")</small></td>
-                        <td><small class="text-muted">@a.CreatedAt.ToString("MM/dd")</small></td>
-                        <td>
-                            <span class="badge @GetBadgeClass(a.Status.ToString())">
-                                @GetStatusFa(a.Status.ToString())
-                            </span>
-                        </td>
+                        <td><small>@(a.Practitioner?.NameFa ?? "—")</small></td>
+                        <td><small dir="ltr">@(a.TrackingCode ?? "—") @(a.Source == "admin" ? "☎" : a.Source == "online" ? "🌐" : "")</small></td>
+                        <td><partial name="~/Views/Admin/Appointments/_Status.cshtml" model="a.Status" /></td>
                         <td>
                             <div class="d-flex gap-1">
+                                <a href="/Admin/Appointments/Details/@a.Id" class="btn btn-sm btn-outline-secondary"><i class="fas fa-eye"></i></a>
                                 <form asp-action="UpdateStatus" method="post" class="d-inline">
                                     @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@a.Id" />
-                                    <select name="status" onchange="this.form.submit()" class="form-select form-select-sm" style="width:110px">
+                                    <input type="hidden" name="id" value="@a.Id" /><input type="hidden" name="returnUrl" value="/Admin/Appointments/Index?filter=@filter" />
+                                    <select name="status" onchange="this.form.submit()" class="form-select form-select-sm" style="width:120px">
                                         @foreach (var s in Enum.GetValues<TaliaBeauty.Models.AppointmentStatus>())
                                         {
-                                            <option value="@s" selected="@(a.Status == s)">@GetStatusFa(s.ToString())</option>
+                                            <option value="@s" selected="@(a.Status == s)">@StatusFa(s)</option>
                                         }
                                     </select>
-                                </form>
-                                <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('حذف شود؟')">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@a.Id" />
-                                    <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
                                 </form>
                             </div>
                         </td>
                     </tr>
                 }
+                @if (!Model.Any()) { <tr><td colspan="8" class="text-center text-muted py-4">نوبتی پیدا نشد.</td></tr> }
             </tbody>
         </table>
     </div>
 </div>
 
 @functions {
-    string GetBadgeClass(string status) => status switch {
-        "Pending" => "badge-pending",
-        "Confirmed" => "badge-confirmed",
-        "Cancelled" => "badge-cancelled",
-        "Completed" => "badge-completed",
-        _ => "bg-secondary"
-    };
-
-    string GetStatusFa(string status) => status switch {
-        "Pending" => "در انتظار",
-        "Confirmed" => "تأیید شده",
-        "Cancelled" => "لغو شده",
-        "Completed" => "انجام شده",
-        _ => status
+    static string StatusFa(TaliaBeauty.Models.AppointmentStatus s) => s switch
+    {
+        TaliaBeauty.Models.AppointmentStatus.Pending => "در انتظار",
+        TaliaBeauty.Models.AppointmentStatus.Confirmed => "تأیید شده",
+        TaliaBeauty.Models.AppointmentStatus.Cancelled => "لغو شده",
+        TaliaBeauty.Models.AppointmentStatus.Completed => "انجام شده",
+        _ => "عدم مراجعه"
     };
 }

@@ -13,6 +13,45 @@ public static class DbInitializer
         await SeedTestimonialsAsync(db);
         await SeedGalleryAsync(db);
         await db.SaveChangesAsync();
+        await SeedPractitionersAsync(db);
+    }
+
+    // کادر درمان نمونه + شیفت‌ها مطابق ساعات کاری نمایشی (شنبه تا چهارشنبه ۱۰–۱۹، پنجشنبه ۱۰–۱۵)
+    private static async Task SeedPractitionersAsync(AppDbContext db)
+    {
+        if (await db.Practitioners.AnyAsync()) return;
+
+        var durations = new Dictionary<string, int>
+        {
+            ["Artful Botox"] = 45, ["Signature Lip Design"] = 60, ["Glass Skin Protocol"] = 75,
+            ["Skin Laser Atelier"] = 45, ["Collagen Reset"] = 60, ["Event Glow"] = 60
+        };
+        var services = await db.Services.ToListAsync();
+        foreach (var s in services)
+            if (durations.TryGetValue(s.TitleEn, out var d)) s.DurationMinutes = d;
+
+        int[] Ids(params string[] titles) => services.Where(s => titles.Length == 0 || titles.Contains(s.TitleEn)).Select(s => s.Id).ToArray();
+        var team = new (Practitioner P, int[] Services, int[] Days)[]
+        {
+            (new Practitioner { NameFa = "دکتر طلیاه", NameEn = "Dr. Talia", TitleFa = "پزشک زیبایی · مدیر کلینیک", TitleEn = "Aesthetic Physician · Medical Director",
+                BioFa = "تمرکز بر نتیجهٔ طبیعی و برنامهٔ درمان شخصی‌سازی‌شده (پروفایل نمایشی).", BioEn = "Focused on natural results and individualized treatment plans (demo profile).", Color = "#173b36", SortOrder = 1 },
+                Ids(), [0, 1, 2, 3, 5]),
+            (new Practitioner { NameFa = "دکتر نیلوفر کاظمی", NameEn = "Dr. Niloufar Kazemi", TitleFa = "پزشک لیزر و جوان‌سازی", TitleEn = "Laser & Rejuvenation Physician",
+                BioFa = "لیزر، بازسازی کلاژن و درمان‌های بدون دورهٔ نقاهت (پروفایل نمایشی).", BioEn = "Laser, collagen remodeling and low-downtime treatments (demo profile).", Color = "#b59a68", SortOrder = 2 },
+                Ids("Skin Laser Atelier", "Collagen Reset", "Event Glow", "Artful Botox"), [0, 2, 3, 4, 5]),
+            (new Practitioner { NameFa = "مهتاب سلیمی", NameEn = "Mahtab Salimi", TitleFa = "کارشناس مراقبت پوست", TitleEn = "Skin Care Specialist",
+                BioFa = "پروتکل‌های آبرسانی و مراقبت پوست پیش از رویداد (پروفایل نمایشی).", BioEn = "Hydration protocols and pre-event skin preparation (demo profile).", Color = "#7a8f6b", SortOrder = 3 },
+                Ids("Glass Skin Protocol", "Event Glow"), [0, 1, 2, 3, 4, 5])
+        };
+        foreach (var (p, svcIds, days) in team)
+        {
+            p.Services = svcIds.Select(id => new PractitionerService { ServiceId = id }).ToList();
+            p.WorkingHours = days.Select(d => d == 5
+                ? new WorkingHour { Weekday = d, StartMinute = 600, EndMinute = 900 }
+                : new WorkingHour { Weekday = d, StartMinute = 600, EndMinute = 1140, BreakStartMinute = 840, BreakEndMinute = 870 }).ToList();
+            db.Practitioners.Add(p);
+        }
+        await db.SaveChangesAsync();
     }
 
     private static async Task SeedServicesAsync(AppDbContext db)

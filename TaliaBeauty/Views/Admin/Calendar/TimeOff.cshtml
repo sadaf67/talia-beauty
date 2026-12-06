@@ -1,0 +1,50 @@
+@model List<TaliaBeauty.Models.TimeOff>
+@using TaliaBeauty.Booking
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "مرخصی و تعطیلی";
+    ViewData["ActivePage"] = "timeoff";
+    var people = ViewBag.Practitioners as List<TaliaBeauty.Models.Practitioner> ?? [];
+    var today = TehranClock.Today;
+}
+
+@if (TempData["Ok"] is string ok) { <div class="alert alert-success py-2 small">@ok</div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-warning py-2 small">@err</div> }
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="admin-card">
+            <div class="table-responsive"><table class="table align-middle mb-0">
+                <thead class="table-light"><tr><th>برای</th><th>از</th><th>تا</th><th>ساعت</th><th>علت</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td>@(t.Practitioner?.NameFa ?? "کل کلینیک")</td>
+                        <td>@Jalali.Short(t.DateFrom)</td><td>@Jalali.Short(t.DateTo)</td>
+                        <td>@(t.StartMinute is int s ? $"{Jalali.Time(s)} تا {Jalali.Time(t.EndMinute!.Value)}" : "تمام روز")</td>
+                        <td class="small">@t.Reason</td>
+                        <td><form method="post" action="/Admin/Calendar/DeleteTimeOff/@t.Id" onsubmit="return confirm('حذف شود؟')">@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button></form></td>
+                    </tr>
+                }
+                @if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">مرخصی یا تعطیلی ثبت نشده است.</td></tr> }
+                </tbody>
+            </table></div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <form class="admin-card" method="post" action="/Admin/Calendar/AddTimeOff">
+            @Html.AntiForgeryToken()
+            <h6 class="fw-bold mb-3">ثبت مرخصی یا تعطیلی</h6>
+            <label class="form-label small">برای</label>
+            <select name="practitionerId" class="form-select mb-2"><option value="">کل کلینیک (تعطیل رسمی)</option>@foreach (var p in people) { <option value="@p.Id">@p.NameFa</option> }</select>
+            <div class="row g-2">
+                <div class="col-6"><label class="form-label small">از تاریخ</label><select name="dateFrom" class="form-select">@for (var i = 0; i <= 180; i++) { var x = today.AddDays(i); <option value="@x.ToString("yyyy-MM-dd")">@Jalali.Date(x)</option> }</select></div>
+                <div class="col-6"><label class="form-label small">تا تاریخ</label><select name="dateTo" class="form-select">@for (var i = 0; i <= 180; i++) { var x = today.AddDays(i); <option value="@x.ToString("yyyy-MM-dd")">@Jalali.Date(x)</option> }</select></div>
+                <div class="col-6"><label class="form-label small">از ساعت (خالی = تمام روز)</label><input type="time" step="900" name="start" class="form-control" /></div>
+                <div class="col-6"><label class="form-label small">تا ساعت</label><input type="time" step="900" name="end" class="form-control" /></div>
+                <div class="col-12"><label class="form-label small">علت</label><input name="reason" class="form-control" maxlength="200" placeholder="مثلاً تعطیلی رسمی / کنگره" /></div>
+            </div>
+            <button class="btn btn-primary-talia mt-3 px-4">ثبت</button>
+        </form>
+    </div>
+</div>

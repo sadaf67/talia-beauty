@@ -1,0 +1,100 @@
+@model TaliaBeauty.Controllers.BookingController.BookingPageModel
+@using TaliaBeauty.Booking
+@{
+    var lang = ViewBag.Lang as string ?? "fa";
+    var isEn = lang == "en";
+    ViewData["Title"] = isEn ? "Book an appointment" : "رزرو آنلاین نوبت";
+    var error = TempData["BookingError"] as string;
+    string Money(decimal? p) => p is null ? "" : isEn ? $"{p:N0} Toman" : $"{Jalali.Digits(((decimal)p).ToString("N0"))} تومان";
+    string Dur(int m) => isEn ? $"{m} min" : $"{Jalali.Digits(m)} دقیقه";
+}
+
+<section class="page-hero compact"><div class="container"><p class="eyebrow light justify-center"><span></span>@(isEn ? "ONLINE BOOKING" : "رزرو آنلاین")</p><h1>@(isEn ? "Choose a time that suits you" : "زمانی را که برایتان مناسب است انتخاب کنید")</h1><p>@(isEn ? "Only genuinely available times are shown. Your appointment is confirmed instantly and you receive an SMS." : "فقط ساعت‌هایی نمایش داده می‌شوند که واقعاً خالی‌اند. نوبت شما همان لحظه ثبت و پیامک تأیید ارسال می‌شود.")</p></div></section>
+
+<section class="appointment-page">
+    <div class="container appointment-layout booking-layout">
+        <form class="form-card booking-card" id="bookingForm" method="post" asp-action="Create" asp-route-lang="@lang" novalidate
+              data-days-url="@Url.Action("Days", "Booking", new { lang })" data-slots-url="@Url.Action("Slots", "Booking", new { lang })" data-lang="@lang">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="serviceId" id="fServiceId" value="@Model.ServiceId" />
+            <input type="hidden" name="practitionerId" id="fPractitionerId" value="@(Model.PractitionerId ?? 0)" />
+            <input type="hidden" name="date" id="fDate" />
+            <input type="hidden" name="minute" id="fMinute" />
+
+            @if (!string.IsNullOrEmpty(error))
+            {
+                <div class="booking-alert" role="alert"><i class="fa-solid fa-circle-exclamation"></i><span>@error</span></div>
+            }
+            <noscript><div class="booking-alert">@(isEn ? "Please enable JavaScript to see available times." : "برای دیدن ساعت‌های خالی، جاوااسکریپت مرورگر را فعال کنید.")</div></noscript>
+
+            <div class="bk-step" id="stepService">
+                <h2><b>01</b>@(isEn ? "Treatment" : "انتخاب خدمت")</h2>
+                @if (Model.Services.Count == 0)
+                {
+                    <p class="bk-muted">@(isEn ? "Online booking is not available yet. Please call the clinic." : "رزرو آنلاین هنوز فعال نشده است؛ لطفاً با کلینیک تماس بگیرید.")</p>
+                }
+                <div class="bk-options">
+                    @foreach (var s in Model.Services)
+                    {
+                        <button type="button" class="bk-option" data-service="@s.Id" data-duration="@s.DurationMinutes" data-name="@(isEn ? s.TitleEn : s.TitleFa)" data-price="@Money(s.Price)">
+                            <span class="bk-icon"><i class="fa-solid @(s.IconClass ?? "fa-spa")"></i></span>
+                            <span class="bk-text"><strong>@(isEn ? s.TitleEn : s.TitleFa)</strong><small>@(isEn ? s.DescriptionEn : s.DescriptionFa)</small></span>
+                            <span class="bk-meta"><b>@Money(s.Price)</b><small><i class="fa-regular fa-clock"></i> @Dur(s.DurationMinutes)</small></span>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="bk-step is-locked" id="stepPractitioner">
+                <h2><b>02</b>@(isEn ? "Practitioner" : "انتخاب پزشک / کارشناس")</h2>
+                <div class="bk-options bk-people">
+                    <button type="button" class="bk-option" data-practitioner="0" data-name="@(isEn ? "First available" : "اولین فرد آزاد")">
+                        <span class="bk-avatar" style="--c:#b59a68"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                        <span class="bk-text"><strong>@(isEn ? "No preference" : "فرقی نمی‌کند")</strong><small>@(isEn ? "See the most available times" : "بیشترین ساعت خالی را ببینید")</small></span>
+                    </button>
+                    @foreach (var p in Model.Practitioners)
+                    {
+                        <button type="button" class="bk-option" data-practitioner="@p.Id" data-services="@string.Join(",", p.Services.Select(x => x.ServiceId))" data-name="@(isEn ? p.NameEn : p.NameFa)">
+                            <span class="bk-avatar" style="--c:@p.Color">@((isEn ? p.NameEn : p.NameFa).Replace("دکتر ", "").Replace("Dr. ", "")[..1])</span>
+                            <span class="bk-text"><strong>@(isEn ? p.NameEn : p.NameFa)</strong><small>@(isEn ? p.TitleEn : p.TitleFa)</small></span>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="bk-step is-locked" id="stepTime">
+                <h2><b>03</b>@(isEn ? "Date & time" : "روز و ساعت")</h2>
+                <div class="bk-days" id="bkDays"></div>
+                <div id="bkSlots"></div>
+            </div>
+
+            <div class="bk-step is-locked" id="stepContact">
+                <h2><b>04</b>@(isEn ? "Your details" : "مشخصات شما")</h2>
+                <div class="form-grid">
+                    <div class="field-group"><label for="fullName">@(isEn ? "Full name" : "نام و نام خانوادگی") <span>*</span></label><input id="fullName" name="fullName" autocomplete="name" maxlength="100" required placeholder="@(isEn ? "Your full name" : "مثلاً سارا احمدی")" /></div>
+                    <div class="field-group"><label for="phone">@(isEn ? "Mobile number" : "شماره موبایل") <span>*</span></label><input id="phone" name="phone" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="20" required placeholder="0912 000 0000" /><small>@(isEn ? "Confirmation and reminder are sent by SMS." : "پیامک تأیید و یادآوری به این شماره ارسال می‌شود.")</small></div>
+                    <div class="field-group"><label for="email">@(isEn ? "Email (optional)" : "ایمیل (اختیاری)")</label><input id="email" name="email" type="email" autocomplete="email" dir="ltr" maxlength="200" placeholder="name@example.com" /></div>
+                    <div class="field-group full"><label for="notes">@(isEn ? "Anything we should know? (optional)" : "نکته‌ای که باید بدانیم؟ (اختیاری)")</label><textarea id="notes" name="notes" rows="3" maxlength="1000" placeholder="@(isEn ? "Previous treatments, questions…" : "درمان‌های قبلی، پرسش‌ها…")"></textarea></div>
+                </div>
+                <label class="bk-consent"><input type="checkbox" name="consent" value="true" required /> <span>@(isEn ? $"I understand that online cancellation is possible up to {Model.Options.CancelHours} hours before the appointment; after that I will call the clinic." : $"می‌دانم لغو آنلاین تا {Jalali.Digits(Model.Options.CancelHours)} ساعت قبل از نوبت ممکن است و پس از آن باید با کلینیک تماس بگیرم.")</span></label>
+                <div class="privacy-note"><i class="fa-solid fa-lock"></i><span>@(isEn ? "Do not include sensitive medical records here." : "مدارک یا اطلاعات پزشکی حساس را اینجا ارسال نکنید.")</span></div>
+                <button class="btn-primary-talia submit-button" type="submit" id="bkSubmit" disabled>@(isEn ? "Confirm appointment" : "ثبت نهایی نوبت") <i class="fa-solid fa-arrow-left-long"></i></button>
+            </div>
+        </form>
+
+        <aside class="appointment-aside booking-summary">
+            <p class="eyebrow light"><span></span>@(isEn ? "YOUR APPOINTMENT" : "خلاصهٔ نوبت")</p>
+            <dl id="bkSummary">
+                <div><dt>@(isEn ? "Treatment" : "خدمت")</dt><dd data-sum="service">—</dd></div>
+                <div><dt>@(isEn ? "Practitioner" : "پزشک / کارشناس")</dt><dd data-sum="practitioner">—</dd></div>
+                <div><dt>@(isEn ? "Date" : "روز")</dt><dd data-sum="date">—</dd></div>
+                <div><dt>@(isEn ? "Time" : "ساعت")</dt><dd data-sum="time">—</dd></div>
+                <div><dt>@(isEn ? "Fee" : "هزینه")</dt><dd data-sum="price">—</dd></div>
+            </dl>
+            <ol><li><b>01</b><span><strong>@(isEn ? "Instant confirmation" : "تأیید فوری")</strong><small>@(isEn ? "You receive a tracking code by SMS." : "کد پیگیری برایتان پیامک می‌شود.")</small></span></li><li><b>02</b><span><strong>@(isEn ? "Reminder" : "یادآوری")</strong><small>@(isEn ? $"An SMS reminder {Model.Options.ReminderHours} hours before." : $"پیامک یادآوری {Jalali.Digits(Model.Options.ReminderHours)} ساعت قبل از نوبت.")</small></span></li><li><b>03</b><span><strong>@(isEn ? "Manage online" : "مدیریت آنلاین")</strong><small><a asp-action="Track" asp-route-lang="@lang">@(isEn ? "Track or cancel an appointment" : "پیگیری یا لغو نوبت")</a></small></span></li></ol>
+            <div class="medical-notice"><i class="fa-solid fa-triangle-exclamation"></i><p>@(isEn ? "Not for emergencies. For urgent medical concerns, contact emergency services." : "این سامانه برای موارد اورژانسی نیست. در وضعیت فوری پزشکی با اورژانس تماس بگیرید.")</p></div>
+        </aside>
+    </div>
+</section>
+
+@section Scripts { <script src="~/js/booking.js" asp-append-version="true"></script> }

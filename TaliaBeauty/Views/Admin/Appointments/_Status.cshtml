@@ -1,0 +1,12 @@
+@model TaliaBeauty.Models.AppointmentStatus
+@{
+    var (cls, text) = Model switch
+    {
+        TaliaBeauty.Models.AppointmentStatus.Pending => ("badge-pending", "در انتظار"),
+        TaliaBeauty.Models.AppointmentStatus.Confirmed => ("badge-confirmed", "تأیید شده"),
+        TaliaBeauty.Models.AppointmentStatus.Cancelled => ("badge-cancelled", "لغو شده"),
+        TaliaBeauty.Models.AppointmentStatus.Completed => ("badge-completed", "انجام شده"),
+        _ => ("badge-noshow", "عدم مراجعه")
+    };
+}
+<span class="badge @cls">@text</span>

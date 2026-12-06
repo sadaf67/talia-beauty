@@ -228,6 +228,14 @@ namespace TaliaBeauty.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AdminNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -235,10 +243,18 @@ namespace TaliaBeauty.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<DateTime?>("EndAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Lang")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
 
                     b.Property<string>("Notes")
                         .HasMaxLength(1000)
@@ -249,18 +265,42 @@ namespace TaliaBeauty.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<int?>("PractitionerId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("PreferredDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("ReminderSent")
+                        .HasColumnType("bit");
 
                     b.Property<int?>("ServiceId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime?>("StartAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
+
+                    b.Property<string>("TrackingCode")
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ServiceId");
+
+                    b.HasIndex("TrackingCode")
+                        .IsUnique()
+                        .HasFilter("[TrackingCode] IS NOT NULL");
+
+                    b.HasIndex("PractitionerId", "StartAt");
 
                     b.ToTable("Appointments");
                 });
@@ -312,6 +352,78 @@ namespace TaliaBeauty.Migrations
                     b.ToTable("GalleryItems");
                 });
 
+            modelBuilder.Entity("TaliaBeauty.Models.Practitioner", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BioEn")
+                        .IsRequired()
+                        .HasMaxLength(1200)
+                        .HasColumnType("nvarchar(1200)");
+
+                    b.Property<string>("BioFa")
+                        .IsRequired()
+                        .HasMaxLength(1200)
+                        .HasColumnType("nvarchar(1200)");
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("nvarchar(9)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("NameFa")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TitleEn")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("TitleFa")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Practitioners");
+                });
+
+            modelBuilder.Entity("TaliaBeauty.Models.PractitionerService", b =>
+                {
+                    b.Property<int>("PractitionerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.HasKey("PractitionerId", "ServiceId");
+
+                    b.HasIndex("ServiceId");
+
+                    b.ToTable("PractitionerServices");
+                });
+
             modelBuilder.Entity("TaliaBeauty.Models.Service", b =>
                 {
                     b.Property<int>("Id")
@@ -332,6 +444,9 @@ namespace TaliaBeauty.Migrations
                         .IsRequired()
                         .HasMaxLength(1200)
                         .HasColumnType("nvarchar(1200)");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
 
                     b.Property<string>("IconClass")
                         .HasMaxLength(60)
@@ -367,6 +482,7 @@ namespace TaliaBeauty.Migrations
                             CreatedAt = new DateTime(2026, 6, 15, 12, 0, 0, 0, DateTimeKind.Utc),
                             DescriptionEn = "Skin rejuvenation with professional botox injection",
                             DescriptionFa = "جوانسازی پوست با تزریق بوتاکس تخصصی",
+                            DurationMinutes = 60,
                             IconClass = "fa-syringe",
                             IsActive = true,
                             Price = 2500000m,
@@ -380,6 +496,7 @@ namespace TaliaBeauty.Migrations
                             CreatedAt = new DateTime(2026, 6, 15, 12, 0, 0, 0, DateTimeKind.Utc),
                             DescriptionEn = "Lip volumizing and beautification with filler",
                             DescriptionFa = "حجم‌دهی و زیباسازی لب با فیلر",
+                            DurationMinutes = 60,
                             IconClass = "fa-kiss-wink-heart",
                             IsActive = true,
                             Price = 3000000m,
@@ -393,6 +510,7 @@ namespace TaliaBeauty.Migrations
                             CreatedAt = new DateTime(2026, 6, 15, 12, 0, 0, 0, DateTimeKind.Utc),
                             DescriptionEn = "Permanent hair removal with advanced laser",
                             DescriptionFa = "حذف دائمی موهای زائد با لیزر پیشرفته",
+                            DurationMinutes = 60,
                             IconClass = "fa-star",
                             IsActive = true,
                             Price = 1500000m,
@@ -406,6 +524,7 @@ namespace TaliaBeauty.Migrations
                             CreatedAt = new DateTime(2026, 6, 15, 12, 0, 0, 0, DateTimeKind.Utc),
                             DescriptionEn = "Deep skin nourishment and hydration",
                             DescriptionFa = "تغذیه و آبرسانی عمیق پوست",
+                            DurationMinutes = 60,
                             IconClass = "fa-spa",
                             IsActive = true,
                             Price = 2000000m,
@@ -448,6 +567,68 @@ namespace TaliaBeauty.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Testimonials");
+                });
+
+            modelBuilder.Entity("TaliaBeauty.Models.TimeOff", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("DateFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("DateTo")
+                        .HasColumnType("date");
+
+                    b.Property<int?>("EndMinute")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PractitionerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("StartMinute")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PractitionerId");
+
+                    b.HasIndex("DateFrom", "DateTo");
+
+                    b.ToTable("TimeOffs");
+                });
+
+            modelBuilder.Entity("TaliaBeauty.Models.WorkingHour", b =>
+                {
+                    b.Property<int>("PractitionerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Weekday")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BreakEndMinute")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BreakStartMinute")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EndMinute")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StartMinute")
+                        .HasColumnType("int");
+
+                    b.HasKey("PractitionerId", "Weekday");
+
+                    b.ToTable("WorkingHours");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -503,11 +684,65 @@ namespace TaliaBeauty.Migrations
 
             modelBuilder.Entity("TaliaBeauty.Models.Appointment", b =>
                 {
+                    b.HasOne("TaliaBeauty.Models.Practitioner", "Practitioner")
+                        .WithMany()
+                        .HasForeignKey("PractitionerId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("TaliaBeauty.Models.Service", "Service")
                         .WithMany()
                         .HasForeignKey("ServiceId");
 
+                    b.Navigation("Practitioner");
+
                     b.Navigation("Service");
+                });
+
+            modelBuilder.Entity("TaliaBeauty.Models.PractitionerService", b =>
+                {
+                    b.HasOne("TaliaBeauty.Models.Practitioner", "Practitioner")
+                        .WithMany("Services")
+                        .HasForeignKey("PractitionerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TaliaBeauty.Models.Service", "Service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Practitioner");
+
+                    b.Navigation("Service");
+                });
+
+            modelBuilder.Entity("TaliaBeauty.Models.TimeOff", b =>
+                {
+                    b.HasOne("TaliaBeauty.Models.Practitioner", "Practitioner")
+                        .WithMany()
+                        .HasForeignKey("PractitionerId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Practitioner");
+                });
+
+            modelBuilder.Entity("TaliaBeauty.Models.WorkingHour", b =>
+                {
+                    b.HasOne("TaliaBeauty.Models.Practitioner", "Practitioner")
+                        .WithMany("WorkingHours")
+                        .HasForeignKey("PractitionerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Practitioner");
+                });
+
+            modelBuilder.Entity("TaliaBeauty.Models.Practitioner", b =>
+                {
+                    b.Navigation("Services");
+
+                    b.Navigation("WorkingHours");
                 });
 #pragma warning restore 612, 618
         }
